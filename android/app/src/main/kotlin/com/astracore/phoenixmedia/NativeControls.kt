@@ -45,6 +45,7 @@ class NativeControls(
 
     interface Callbacks {
         fun next()
+        fun prev()
         fun back()
         fun panel(name: String)          // "video" | "subs" | "episodes"
         fun synced(paused: Boolean)      // tell the page the player was paused / resumed
@@ -150,6 +151,8 @@ class NativeControls(
         playBtn = icon(R.drawable.nc_pause) { togglePlay() }
         volBtn = icon(R.drawable.nc_vol) { cb.mute() }
         left.addView(playBtn, LinearLayout.LayoutParams(dp(46), dp(46)))
+        left.addView(icon(R.drawable.nc_prev) { cb.prev() }, LinearLayout.LayoutParams(dp(46), dp(46)))
+        left.addView(icon(R.drawable.nc_next) { cb.next() }, LinearLayout.LayoutParams(dp(46), dp(46)))
         left.addView(volBtn, LinearLayout.LayoutParams(dp(46), dp(46)))
         btnRow.addView(left, LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL))
         val ep = LinearLayout(act); ep.gravity = Gravity.CENTER

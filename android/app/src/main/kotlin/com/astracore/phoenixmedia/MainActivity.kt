@@ -116,6 +116,7 @@ class MainActivity : Activity() {
         rootView.addView(web, FrameLayout.LayoutParams(-1, -1))
         nc = NativeControls(this, { player }, object : NativeControls.Callbacks {
             override fun next() = js("window.astraNc&&astraNc.next()")
+            override fun prev() = js("window.astraNc&&astraNc.prev()")
             override fun back() = js("window.astraNc&&astraNc.back()")
             override fun synced(paused: Boolean) = js("window.__astraPaused&&__astraPaused($paused)")
             override fun mute() { js("window.astraNc&&astraNc.mute()"); ui.postDelayed({ nc.refreshInfo() }, 150) }

@@ -4,6 +4,12 @@ Every version and what is new in it. Newest first.
 
 **Version names:** `2.10.38` is a stable release. `2.10.38-beta.1`, `2.10.38-alpha.1` and `2.10.38-experiment.1` are early builds. They are published on GitHub as pre-releases and the app only offers them if you pick that channel in Settings > App info > Updates.
 
+## 2.25.23 (app)
+- Fixed the black video: the page background had become solid (2.25.19) and covered the native picture. In the app the page is transparent again.
+- Fixed the fullscreen bug where a small player showed inside a landscape page: the app no longer falls back to CSS rotation while the screen turns.
+- Previous / Next episode buttons are back in the fullscreen bar, next to play/pause.
+- New Settings > Changelogs page with every version (tap a version to open it).
+
 ## 2.25.22 (app)
 - Fullscreen is always landscape (sensor-landscape, even with auto-rotate off) and the page is never rotated with CSS any more: fixes the sideways/tilted picture that sometimes appeared.
 - Web HUD is always hidden in fullscreen (no more title/quality/time drawn over the native bar); the pause info moves to the left, away from the seekbar.

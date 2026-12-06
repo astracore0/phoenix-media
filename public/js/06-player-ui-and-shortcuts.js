@@ -19,6 +19,8 @@ async function enterLandscape() {
   if (screen.orientation && screen.orientation.lock) {
     try { await screen.orientation.lock('landscape'); } catch (e) { /* refused: fall through to CSS rotation */ }
   }
+  // the app rotates the real screen (slowly on some phones): never fall back to CSS rotation, it left a tiny player in a landscape page
+  if (window.AstraNative) return;
   await new Promise((r) => setTimeout(r, 250));
   if (window.innerHeight > window.innerWidth) {
     // Still portrait: Chrome forbids transforms on the fullscreen element itself, so make the

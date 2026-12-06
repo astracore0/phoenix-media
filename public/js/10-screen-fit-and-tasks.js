@@ -78,13 +78,25 @@ function initPrefsPanel() {
   ['prefFloatResume', 'prefListChips', 'prefNewDays'].forEach((id) => { const el = $(id); if (el) el.addEventListener('change', () => { syncFloatResume(); try { if (typeof renderFloatingEpisodes === 'function') renderFloatingEpisodes(); } catch (e) {} }); });
   /* settings sections */
   const setView = $('view-settings');
-  const SEC_TITLE = { general: 'General', player: 'Player', storage: 'Storage', custom: 'Customize', subs: 'Subtitles', stats: 'Watch stats', about: 'App info' };
+  const SEC_TITLE = { general: 'General', player: 'Player', storage: 'Storage', custom: 'Customize', subs: 'Subtitles', stats: 'Watch stats', about: 'App info', changelog: 'Changelogs' };
+  let clDone = false;
+  const loadChangelog = async () => {
+    const box = $('clList'); if (!box || clDone) return;
+    try {
+      const list = await fetch('changelog.json', { cache: 'no-store' }).then((r) => r.json());
+      const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/`([^`]+)`/g, '<code>$1</code>');
+      box.innerHTML = list.map((e, n) => '<div class="cl-item' + (n === 0 ? ' open' : '') + '"><button type="button" class="cl-head"><span>Version ' + esc(e.v) + (e.t ? ' (' + esc(e.t) + ')' : '') + '</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button><ul class="cl-body">' + e.i.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>').join('');
+      box.querySelectorAll('.cl-head').forEach((b) => { b.onclick = () => b.parentElement.classList.toggle('open'); });
+      clDone = true;
+    } catch (e) { box.innerHTML = '<div class="about-row"><span>Could not load the changelog.</span></div>'; }
+  };
   const showSec = (sec) => {
     setView.dataset.sec = sec;
     $('setTitle').textContent = SEC_TITLE[sec] || '';
     window.scrollTo(0, 0);
     window.dispatchEvent(new CustomEvent('astra-sec', { detail: sec }));
     if (sec === 'about') loadAbout();
+    if (sec === 'changelog') loadChangelog();
     if (sec === 'stats') renderStats();
   };
   window.astraSetSec = showSec;

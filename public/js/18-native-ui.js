@@ -6,6 +6,7 @@
   const vid = () => $('videoElement');
   window.astraNc = {
     next() { const b = $('btnNextEp'); if (b) b.click(); },
+    prev() { const b = $('btnPrevEp'); if (b) b.click(); },
     back() { try { if (typeof toggleFullscreen === 'function') toggleFullscreen(); } catch (e) {} },
     // play / seek go through the web player so its state (pause screen, history, subtitles) stays in step
     toggle() { const v = vid(); if (!v) return; if (v.paused) v.play(); else v.pause(); },
