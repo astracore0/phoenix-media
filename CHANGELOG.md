@@ -4,6 +4,10 @@ Every version and what is new in it. Newest first.
 
 **Version names:** `2.10.38` is a stable release. `2.10.38-beta.1`, `2.10.38-alpha.1` and `2.10.38-experiment.1` are early builds. They are published on GitHub as pre-releases and the app only offers them if you pick that channel in Settings > App info > Updates.
 
+## 2.25.21 (app)
+- Inline (portrait, not fullscreen) player: removed the crowded controls (speed, quality chip, prev/next, PiP) so nothing collides; buttons are glass with a clear title and time.
+- Update zip is flat again (no wrapper folder).
+
 ## 2.25.20 (app)
 - Same-name anime in different folders (Show S1, Show S2 ...) is now ONE card on Home; the overview shows Season 1 / Season 2 tabs with episode counts, and playing an episode opens its own folder's queue.
 - Overview (series page), Tasks and Player pages restyled: glass cards, ruby/white task states, neutral cover placeholders, season tag on its own line.

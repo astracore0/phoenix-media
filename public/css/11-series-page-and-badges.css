@@ -831,3 +831,15 @@ html body { background: transparent !important; }
 .text-cover::before, .text-cover::after { color: #f2f2f5 !important; text-shadow: none !important; }
 .c1-series-title span { display: block !important; margin-top: 2px; }
 .sp-th, .sp-th.sp-ph { background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(229,56,59,.16)) !important; }
+
+/* ===== Inline player (portrait, not fullscreen): fewer controls, glass buttons, no collisions ===== */
+@media (orientation: portrait) {
+  html:not(.astra-nc) body:not(.fake-fs-on) .player-wrapper:not(.fake-fs) :is(#speedBtn, #qualityReadout, #pipBtn, #rwBtn, #ffBtn) { display: none !important; }
+  html:not(.astra-nc) body:not(.fake-fs-on) .player-wrapper:not(.fake-fs) :is(#playBtn, #volBtn, #settingsBtn, #fsBtn, #tvCastBtn, #lockBtn, #floatingEpisodesBtn) {
+    background: rgba(12,12,16,.55) !important; border: 1px solid rgba(255,255,255,.16) !important; color: #fff !important;
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: none !important;
+  }
+  html:not(.astra-nc) body:not(.fake-fs-on) .player-wrapper:not(.fake-fs) #floatingEpisodesBtn { background: rgba(229,56,59,.85) !important; border-color: transparent !important; }
+  html:not(.astra-nc) body:not(.fake-fs-on) .player-wrapper:not(.fake-fs) #playerCurrentTitle { max-width: 55%; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+  html:not(.astra-nc) body:not(.fake-fs-on) .player-wrapper:not(.fake-fs) #timeLabel { text-shadow: 0 1px 4px rgba(0,0,0,.8); color: #fff !important; }
+}
