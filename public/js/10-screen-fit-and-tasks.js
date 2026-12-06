@@ -616,3 +616,24 @@ refreshTasks();
 /* Boot                                                                */
 /* ------------------------------------------------------------------ */
 loadSavedSettings();
+
+// header height for the landscape side rail
+(function () { const set = () => { const h = document.querySelector('.site-header'); if (h) document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px'); }; set(); window.addEventListener('resize', set); setTimeout(set, 600); })();
+
+// portrait player: the secondary buttons (episodes, cast, speed, mute) sit in a strip under the picture and press the real ones
+(function () {
+  const wrap = document.getElementById('playerWrapper'); if (!wrap || document.getElementById('pStrip')) return;
+  const strip = document.createElement('div'); strip.className = 'p-strip'; strip.id = 'pStrip';
+  const defs = [['tvCastBtn', 'Cast', ''], ['speedBtn', 'Speed', ''], ['pipBtn', 'PiP', ''], ['volBtn', 'Mute', '']];
+  const mirror = () => defs.forEach(([id], i) => {
+    const src = document.getElementById(id), b = strip.children[i]; if (!src || !b) return;
+    const ic = src.querySelector('svg'); const cur = b.querySelector('svg');
+    if (ic && (!cur || cur.outerHTML !== ic.outerHTML)) { if (cur) cur.remove(); b.insertBefore(ic.cloneNode(true), b.firstChild); }
+  });
+  defs.forEach(([id, label, cls]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = '<span>' + label + '</span>';
+    b.onclick = () => { const s = document.getElementById(id); if (s) s.click(); setTimeout(mirror, 120); };
+    strip.appendChild(b);
+  });
+  wrap.insertAdjacentElement('afterend', strip); mirror(); setInterval(mirror, 600);
+})();

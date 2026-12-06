@@ -13,8 +13,8 @@ android {
         applicationId = "com.astracore.phoenixmedia"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2272
-        versionName = "2.25.27"
+        versionCode = 2278
+        versionName = "2.25.33"
         ndk { val only = (project.findProperty("onlyAbi") as String?)?.takeIf { it.isNotBlank() }; if (only != null) abiFilters += listOf(only) else abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 

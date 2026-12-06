@@ -4,6 +4,30 @@ Every version and what is new in it. Newest first.
 
 **Version names:** `2.10.38` is a stable release. `2.10.38-beta.1`, `2.10.38-alpha.1` and `2.10.38-experiment.1` are early builds. They are published on GitHub as pre-releases and the app only offers them if you pick that channel in Settings > App info > Updates.
 
+## 2.25.33 (app)
+- Portrait player: removed the Episodes button (the episode list is already right below). The strip under the picture now has Cast, Speed, PiP and Mute.
+
+## 2.25.32 (app)
+- Fullscreen menus are glass panels again (light blur, tinted, readable).
+- Portrait player: only play/pause (centre), seek bar, settings, lock and fullscreen sit on the picture. Episodes, Cast, Speed and Mute moved to a strip under it. Previous / Next stay as the cards below.
+
+## 2.25.31 (app)
+- Fullscreen menus (Video, Audio & Subtitles, Episodes) no longer use the heavy blur; they are now clear dark panels. Chapter list text is brighter.
+- Fullscreen episode list: rows say "Episode N" with the S01E01 chip on the thumbnail.
+
+## 2.25.30 (app)
+- Home library cards are now wide (2 per row): season chip and NEW star on the thumbnail, watched/total pill at the bottom right, title below.
+- Episode lists (series overview and the player queue) are now rows: small thumbnail with the episode chip, "Episode N", size and progress.
+
+## 2.25.29 (app)
+- Fullscreen: the video now always fills the whole screen (it was shifted down and sideways, cutting the picture).
+- Landscape (not fullscreen): the bottom tabs move to a left side rail, content is centred, and Open Files / Add Subtitle become side icons.
+- Library cards are smaller (3 per row on phones): season chip (S01) on the thumbnail, a NEW star icon, and watched/total below. Episode cards in a series use the same style.
+
+## 2.25.28 (app)
+- Home: the "720p / 0%" chips are hidden when nothing is playing; "Clear History" is hidden when there is no history.
+- Series overview: episode cards say "Episode 1" instead of repeating the series name; shorter top area.
+
 ## 2.25.27 (app)
 - Tasks page: section titles (Running, Paused...) no longer sit in a box; long titles wrap to two lines; info text is no longer cut off; with three buttons they move to their own row under the card; queued tasks show "in line" with no empty bar; page is centred in landscape.
 

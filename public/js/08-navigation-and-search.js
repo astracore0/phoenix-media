@@ -515,6 +515,9 @@ function renderDashboard(query = '') {
     const firstEp = eps[0];
     const sMatch = /(?:season|\bs)[\s._-]*0*(\d{1,2})\b/i.exec(folder.split(' / ').slice(-2).join(' '));
     const seriesTag = g.folders.length > 1 ? `${g.folders.length} seasons` : (sMatch ? `S${Number(sMatch[1])}` : 'Playlist');
+    const z2 = (n) => String(n).padStart(2, '0');
+    const PL_IC = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="13" y2="17"/></svg>';
+    const seasonChip = g.folders.length > 1 ? `S01\u2013${z2(g.folders.length)}` : (sMatch ? `S${z2(sMatch[1])}` : PL_IC);
     const seriesDisplayName = cleanSeriesQuery(folder) || cleanMediaTitle(folder);
     const isYtFolder = /^youtube$|^downloads$|^videos$|^telegram$/i.test(seriesDisplayName);
 
@@ -528,11 +531,11 @@ function renderDashboard(query = '') {
     card.innerHTML = `
       <div class="c1-series-thumb">
         ${isYtFolder ? `<span class="youtube-folder-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube</span>` : ''}
-        <span class="c1-eps-pill">${eps.length} EPS</span>${(() => { const nb = newBadgeText(eps.map((e) => Number(e.mtime) || 0), eps.length); return nb ? `<span class="c1-new-pill">${nb}</span>` : ''; })()}
+        <span class="c1-s-chip">${seasonChip}</span><span class="c1-w-pill${watchedCount >= eps.length ? ' all' : ''}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>${watchedCount}/${eps.length}</span>${(() => { const nb = newBadgeText(eps.map((e) => Number(e.mtime) || 0), eps.length); return nb ? `<span class="c1-new-ic" title="${nb}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 10l-5.4 3.9L17.5 21 12 17l-5.5 4 1.9-7.1L3 10l6.8-1.7z"/></svg></span>` : ''; })()}
       </div>
       <div class="c1-series-body">
-        <div class="c1-series-title">${escapeHtml(seriesDisplayName)} <span>• ${escapeHtml(seriesTag)}</span></div>
-        <div class="c1-series-sub">${watchedCount}/${eps.length} Watched • ${prefs.networkMode === 'online' && !isYtFolder ? 'Online Cover' : 'Local Series'}</div>
+        <div class="c1-series-title">${escapeHtml(seriesDisplayName)}</div>
+
       </div>
     `;
     card.onclick = () => openSeriesPage(folder, eps, seriesDisplayName, isYtFolder);
@@ -593,6 +596,8 @@ async function renderHistory() {
         ? `${escapeHtml(hdr.title)} <span style="color:var(--accent);">• ${escapeHtml(hdr.tag)}</span>`
         : escapeHtml(hdr.title);
       if (heroEpSub) heroEpSub.textContent = epInfo;
+      heroTitle.closest('.c1-hero') && heroTitle.closest('.c1-hero').classList.remove('is-empty');
+      { const cb = $('openClearHistoryModalBtn'); if (cb) cb.style.display = ''; }
       heroProgressPill.textContent = `${formatTime(topItem.time)} / ${formatTime(topItem.dur)} (${pct}%)`;
       if (heroBar) heroBar.style.width = `${pct}%`;
 
@@ -686,6 +691,7 @@ async function renderHistory() {
       renderDashboard(homeQuickSearch ? homeQuickSearch.value.trim() : '');
     } else {
       heroTitle.textContent = 'No active anime';
+      heroTitle.closest('.c1-hero') && heroTitle.closest('.c1-hero').classList.add('is-empty');
       if (heroEpSub) heroEpSub.textContent = '';
       heroProgressPill.textContent = '0%';
       if (heroBar) heroBar.style.width = '0%';
@@ -704,6 +710,7 @@ async function renderHistory() {
         navigateTo('player');
       };
       historyGrid.innerHTML = '<span class="empty-hint">No watch history yet</span>';
+      { const cb = $('openClearHistoryModalBtn'); if (cb) cb.style.display = 'none'; }
     }
   } catch (e) { console.error("renderHistory", e); }
 }

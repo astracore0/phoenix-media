@@ -192,7 +192,7 @@ async function openSeriesPage(folder, eps, name, isYt) {
     shown.forEach((e, i) => {
       const h = hist(e), pct = Math.min(100, Number(h && h.percent) || 0), pr = epCardParts(e);
       const row = document.createElement('button'); row.type = 'button'; row.className = 'sp-ep' + (pct >= 85 ? ' done' : ''); row.style.animationDelay = Math.min(i, 8) * 0.03 + 's';
-      row.innerHTML = `<span class="sp-th"></span><span class="sp-tx"><span class="sp-l1"><b>${escapeHtml(pr.title || pr.tag)}</b>${pr.tag ? `<i class="sp-tag">\u2022 ${escapeHtml(pr.tag)}</i>` : ''}</span><small>${escapeHtml(e.size || '')}${pct >= 85 ? ' \u00b7 \u2713 Watched' : pct > 0 ? ' \u00b7 ' + pct + '%' : ''}</small><i class="sp-bar"><u style="width:${pct}%"></u></i></span>`;
+      row.innerHTML = `<span class="sp-th">${pr.tag ? `<span class="c1-s-chip">${escapeHtml(pr.tag)}</span>` : ''}${pct >= 85 ? '<span class="c1-new-ic ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>' : ''}</span><span class="sp-tx"><span class="sp-l1"><b>${escapeHtml((() => { const m = parseMedia(e.name || ''); return m.ep != null ? 'Episode ' + m.ep : (pr.title || pr.tag); })())}</b></span><small>${escapeHtml(e.size || '')}${pct >= 85 ? ' \u00b7 \u2713 Watched' : pct > 0 ? ' \u00b7 ' + pct + '%' : ''}</small><i class="sp-bar"><u style="width:${pct}%"></u></i></span>`;
       row.onclick = () => playFromSeries(folder, eps, e, resumeStartTime(h || {}));
       list.appendChild(row);
       const th = row.querySelector('.sp-th'); th.classList.add('sp-ph'); th.dataset.ph = pr.tag || (cleanMediaTitle(e.name || '').trim()[0] || '\u25b6').toUpperCase();

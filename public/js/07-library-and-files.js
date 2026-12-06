@@ -58,11 +58,11 @@ function renderFloatingEpisodes() {
     const pct = h ? Math.min(100, Number(h.percent) || 0) : 0;
     row.className = `drawer-ep-row drawer-ep-card ${isPlaying ? 'active' : ''}`;
     row.innerHTML = `
-      <div class="drawer-ep-thumb history-thumb">${pct > 0 ? `<div class="history-bar" style="width:${pct}%"></div>` : ''}</div>
+      <div class="drawer-ep-thumb history-thumb">${(() => { const t = epCardParts(item).tag; return t ? `<span class="c1-s-chip">${escapeHtml(t)}</span>` : ''; })()}${pct > 0 ? `<div class="history-bar" style="width:${pct}%"></div>` : ''}</div>
       <div class="drawer-ep-meta">
         <div class="drawer-ep-top">
           ${isPlaying ? '<span class="watching-pill">WATCHING</span>' : ''}
-          <div class="drawer-ep-title">${escapeHtml(cleanMediaTitle(item.name))}</div>
+          <div class="drawer-ep-title">${escapeHtml((() => { const m = parseMedia(item.name || ''); return m.ep != null ? 'Episode ' + m.ep : cleanMediaTitle(item.name); })())}</div>
         </div>
         <div class="drawer-ep-sub">${subLine(item)}</div>
       </div>`;
@@ -158,12 +158,12 @@ function renderInlinePlaylist() {
     const card = document.createElement('div');
     card.className = `q-card bordered-media-card${isPlaying ? ' playing' : ''}`;
     card.innerHTML = `
-      <div class="q-thumb history-thumb">${isPlaying ? '<span class="q-now"><i></i><i></i><i></i>Playing</span>' : ''}</div>
+      <div class="q-thumb history-thumb">${tag ? `<span class="c1-s-chip">${escapeHtml(tag)}</span>` : ''}${isPlaying ? '<span class="q-now"><i></i><i></i><i></i>Playing</span>' : ''}</div>
       <div class="media-card-body">
-        <div class="q-name"><span class="q-title"></span>${tag ? `<span class="q-ep">• ${escapeHtml(tag)} |</span>` : ''}</div>
+        <div class="q-name"><span class="q-title"></span></div>
         <div class="media-card-desc"></div>
       </div>`;
-    card.querySelector('.q-title').textContent = title;
+    { const pm = parseMedia(item.name || ''); card.querySelector('.q-title').textContent = pm.ep != null ? 'Episode ' + pm.ep : title; }
     card.querySelector('.media-card-desc').textContent = desc;
     card.title = cleanMediaTitle(item.name);
     card.onclick = () => { inspectMediaAndPlay(item.name, rel, 0); renderInlinePlaylist(); };

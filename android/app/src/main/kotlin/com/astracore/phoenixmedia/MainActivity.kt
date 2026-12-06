@@ -209,6 +209,13 @@ class MainActivity : Activity() {
     // Keeps the picture exactly under the web player box while the page scrolls (WebView scroll offset is in device px).
     private fun placeVideo() {
         val d = resources.displayMetrics.density
+        if (fsLock) {
+            // fullscreen: always the full screen, whatever box the page last reported
+            playerView.translationX = 0f; playerView.translationY = 0f
+            val cur = playerView.layoutParams
+            if (cur == null || cur.width != -1 || cur.height != -1) playerView.layoutParams = FrameLayout.LayoutParams(-1, -1)
+            return
+        }
         playerView.translationX = (vx * d * curScale).toFloat()
         playerView.translationY = (vy * d * curScale - web.scrollY).toFloat()
     }
@@ -752,7 +759,8 @@ class MainActivity : Activity() {
             ui.post {
                 if (!show) { playerView.visibility = View.GONE; return@post }
                 val d = resources.displayMetrics.density * curScale
-                val lp = FrameLayout.LayoutParams((w * d).toInt().coerceAtLeast(1), (h * d).toInt().coerceAtLeast(1))
+                // fullscreen: the picture always fills the whole screen (the page's reported box can be off by the header / insets)
+                val lp = if (fsLock) FrameLayout.LayoutParams(-1, -1) else FrameLayout.LayoutParams((w * d).toInt().coerceAtLeast(1), (h * d).toInt().coerceAtLeast(1))
                 playerView.layoutParams = lp
                 // Round the picture's corners like the web player box (12px) so it lines up with the border; square in fullscreen.
                 playerView.clipToOutline = true
@@ -782,7 +790,7 @@ class MainActivity : Activity() {
                 // fullscreen is always landscape, even with the phone's auto-rotate switched off (sensor-landscape ignores that lock)
                 requestedOrientation = if (!on) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 hideBars(); placeVideo(); playerView.invalidateOutline()
-                web.evaluateJavascript("document.documentElement.classList.toggle('astra-nc',$on)", null)
+                web.evaluateJavascript("document.documentElement.classList.toggle('astra-nc',$on);setTimeout(function(){window.__astraSyncRect&&window.__astraSyncRect()},120)", null)
                 if (on) nc.open() else nc.close()
             }
         }
