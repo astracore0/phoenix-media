@@ -113,7 +113,7 @@ class NativeControls(
         tr.addView(textBtn(R.drawable.nc_next, "Next Episode", null) { cb.next() })
         topBar.addView(tr, LayoutParams(-2, -2, Gravity.END or Gravity.TOP))
         // the title never runs under the buttons: it gets exactly the room that is left
-        tr.addOnLayoutChangeListener { _, l, _, r, _, _, _, _ ->
+        tr.addOnLayoutChangeListener { _, l, _, r, _, _, _, _, _ ->
             if (width < dp(600)) return@addOnLayoutChangeListener
             val lp = tl.layoutParams as LayoutParams; val m = (r - l) + dp(16)
             if (lp.marginEnd != m) { lp.marginEnd = m; tl.layoutParams = lp }

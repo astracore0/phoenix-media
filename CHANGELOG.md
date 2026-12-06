@@ -4,6 +4,9 @@ Every version and what is new in it. Newest first.
 
 **Version names:** `2.10.38` is a stable release. `2.10.38-beta.1`, `2.10.38-alpha.1` and `2.10.38-experiment.1` are early builds. They are published on GitHub as pre-releases and the app only offers them if you pick that channel in Settings > App info > Updates.
 
+## 2.25.25 (app)
+- Fixed the build error in 2.25.24 (layout listener signature in the fullscreen bar). Same changes as 2.25.24.
+
 ## 2.25.24 (app)
 - Files: folders open at once from the last saved list ("Updated 3 min ago"), then the phone looks for new files in the background and redraws only if something changed. First visit shows a loading spinner. Tap the "Updated" chip to refresh.
 - App info page reworked: logo header with version and build, details list, update box, a "Live performance" dropdown (the live graph now runs only while it is open and on screen, saving battery), licences and support.
