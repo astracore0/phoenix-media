@@ -4,6 +4,12 @@ Every version and what is new in it. Newest first.
 
 **Version names:** `2.10.38` is a stable release. `2.10.38-beta.1`, `2.10.38-alpha.1` and `2.10.38-experiment.1` are early builds. They are published on GitHub as pre-releases and the app only offers them if you pick that channel in Settings > App info > Updates.
 
+## 2.25.22 (app)
+- Fullscreen is always landscape (sensor-landscape, even with auto-rotate off) and the page is never rotated with CSS any more: fixes the sideways/tilted picture that sometimes appeared.
+- Web HUD is always hidden in fullscreen (no more title/quality/time drawn over the native bar); the pause info moves to the left, away from the seekbar.
+- Native bar: bigger play/pause (104 dp), smaller -10/+10 (44 dp).
+- Page glow no longer paints over the native picture (possible black video).
+
 ## 2.25.21 (app)
 - Inline (portrait, not fullscreen) player: removed the crowded controls (speed, quality chip, prev/next, PiP) so nothing collides; buttons are glass with a clear title and time.
 - Update zip is flat again (no wrapper folder).

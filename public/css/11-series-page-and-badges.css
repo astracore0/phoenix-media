@@ -843,3 +843,23 @@ html body { background: transparent !important; }
   html:not(.astra-nc) body:not(.fake-fs-on) .player-wrapper:not(.fake-fs) #playerCurrentTitle { max-width: 55%; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
   html:not(.astra-nc) body:not(.fake-fs-on) .player-wrapper:not(.fake-fs) #timeLabel { text-shadow: 0 1px 4px rgba(0,0,0,.8); color: #fff !important; }
 }
+
+/* ===== App fixes: video visible, no CSS rotation, no HUD collisions ===== */
+/* the page glow must never paint over the native picture */
+html.astra-clear::before { display: none !important; }
+/* the app rotates the real screen: never rotate the fullscreen box with CSS (that was the sideways picture) */
+html.astra-native .player-wrapper.fake-fs, html.astra-native .player-wrapper.fake-fs.astra-fs, html.astra-native .player-wrapper.astra-fs {
+  width: 100vw !important; height: 100vh !important; width: 100dvw !important; height: 100dvh !important;
+  transform: none !important; top: 0 !important; left: 0 !important;
+}
+/* native controls on: the pause info sits at the left, between the edge and the -10 button, so it never overlaps the seekbar */
+html.astra-nc #pausedInfoLayer {
+  top: 50% !important; bottom: auto !important; left: 28px !important; max-width: 27% !important;
+  transform: translateY(-50%) !important;
+}
+html.astra-nc #pausedInfoLayer .paused-anime-title { font-size: .95rem !important; }
+html.astra-nc #pausedInfoLayer .paused-stats-row, html.astra-nc #pausedInfoLayer .paused-ep-desc { display: none !important; }
+@media (orientation: portrait) { html.astra-nc #pausedInfoLayer { display: none !important; } }
+/* web HUD is always hidden whenever the player is fullscreen in the app */
+html.astra-native.astra-fs-on #touchZonesContainer, html.astra-native.astra-fs-on #topOverlay,
+html.astra-native.astra-fs-on #bottomOverlay, html.astra-native.astra-fs-on #manualCenterPlay { display: none !important; }

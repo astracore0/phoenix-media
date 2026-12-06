@@ -115,11 +115,12 @@ class NativeControls(
 
         // ---- middle: replay 10 / play / forward 10 ----
         mid.gravity = Gravity.CENTER
-        mid.addView(skipBtn(false) { seekBy(-10_000) }, LinearLayout.LayoutParams(dp(64), dp(64)))
+        mid.addView(skipBtn(false) { seekBy(-10_000) }, LinearLayout.LayoutParams(dp(44), dp(44)))
         bigPlay = icon(R.drawable.nc_pause) { togglePlay() }
-        bigPlay.setPadding(dp(8), dp(8), dp(8), dp(8))
-        mid.addView(bigPlay, LinearLayout.LayoutParams(dp(84), dp(84)).also { it.setMargins(dp(56), 0, dp(56), 0) })
-        mid.addView(skipBtn(true) { seekBy(10_000) }, LinearLayout.LayoutParams(dp(64), dp(64)))
+        bigPlay.scaleType = ImageView.ScaleType.FIT_CENTER   // scale the small vector up to the button size
+        bigPlay.setPadding(dp(14), dp(14), dp(14), dp(14))
+        mid.addView(bigPlay, LinearLayout.LayoutParams(dp(104), dp(104)).also { it.setMargins(dp(44), 0, dp(44), 0) })
+        mid.addView(skipBtn(true) { seekBy(10_000) }, LinearLayout.LayoutParams(dp(44), dp(44)))
         addView(mid, LayoutParams(-2, -2, Gravity.CENTER))
 
         // ---- bottom: seekbar + time, then the button row ----
@@ -241,10 +242,10 @@ class NativeControls(
         i.scaleType = ImageView.ScaleType.FIT_CENTER
         if (fwd) i.scaleX = -1f
         f.addView(i, LayoutParams(-1, -1))
-        val t = TextView(act); t.text = "10"; t.setTextColor(Color.WHITE); t.textSize = 13f; t.typeface = Typeface.DEFAULT_BOLD
+        val t = TextView(act); t.text = "10"; t.setTextColor(Color.WHITE); t.textSize = 10f; t.typeface = Typeface.DEFAULT_BOLD
         t.gravity = Gravity.CENTER
-        f.addView(t, LayoutParams(-1, -1).also { it.topMargin = dp(4) })
-        f.setPadding(dp(4), dp(4), dp(4), dp(4))
+        f.addView(t, LayoutParams(-1, -1).also { it.topMargin = dp(3) })
+        f.setPadding(dp(2), dp(2), dp(2), dp(2))
         f.setOnClickListener { click(); poke() }
         return f
     }

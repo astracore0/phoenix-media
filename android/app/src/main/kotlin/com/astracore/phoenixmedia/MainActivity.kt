@@ -753,7 +753,7 @@ class MainActivity : Activity() {
             ui.post {
                 // Only the fullscreen player may rotate; everywhere else the screen stays upright.
                 requestedOrientation = if (mode == "landscape") ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                else if (fsLock) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                else if (fsLock) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
         }
         @JavascriptInterface fun fit(zoom: Boolean) {
@@ -762,8 +762,8 @@ class MainActivity : Activity() {
         @JavascriptInterface fun playerFs(on: Boolean) {
             fsLock = on
             ui.post {
-                requestedOrientation = if (!on) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                    else if (requestedOrientation == ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) requestedOrientation else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                // fullscreen is always landscape, even with the phone's auto-rotate switched off (sensor-landscape ignores that lock)
+                requestedOrientation = if (!on) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 hideBars(); placeVideo(); playerView.invalidateOutline()
                 web.evaluateJavascript("document.documentElement.classList.toggle('astra-nc',$on)", null)
                 if (on) nc.open() else nc.close()
