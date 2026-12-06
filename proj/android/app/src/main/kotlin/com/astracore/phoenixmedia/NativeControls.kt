@@ -1,0 +1,446 @@
+package com.astracore.phoenixmedia
+
+import android.app.Activity
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
+import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.media3.common.C
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.DefaultTimeBar
+import androidx.media3.ui.TimeBar
+import org.json.JSONObject
+import kotlin.math.abs
+
+/**
+ * Native player controls (plain Android Views) over the fullscreen video, laid out like a streaming app:
+ * top: title + episode, then Video / Audio & Subtitles / Next Episode;  middle: replay 10, play/pause, forward 10;
+ * bottom: thin seekbar with time, then play + volume (left), Episodes (centre), lock + cast + exit fullscreen (right).
+ * The panels those buttons open (settings tabs, episode list) are the page's own, restyled to match.
+ *
+ * Gestures: tap shows/hides, double tap left/right = -10 s / +10 s, horizontal drag = seek,
+ * vertical drag on the left half = brightness, on the right half = volume (indicator on the opposite side).
+ */
+@UnstableApi
+class NativeControls(
+    private val act: Activity,
+    private val player: () -> ExoPlayer?,
+    private val cb: Callbacks
+) : FrameLayout(act) {
+
+    interface Callbacks {
+        fun next()
+        fun back()
+        fun panel(name: String)          // "video" | "subs" | "episodes"
+        fun synced(paused: Boolean)      // tell the page the player was paused / resumed
+        fun mute()
+        fun cast()
+        fun info(done: (title: String, sub: String, quality: String, muted: Boolean) -> Unit)
+    }
+
+    private val accent = Color.parseColor("#E5383B")
+    private val h = Handler(Looper.getMainLooper())
+    private val dm = act.resources.displayMetrics
+    private fun dp(v: Int) = (v * dm.density).toInt()
+
+    private val topBar = FrameLayout(act)
+    private val titleBox = LinearLayout(act)
+    private val btnBox = LinearLayout(act)
+    private val labels = ArrayList<TextView>()
+    private val titleTv = TextView(act)
+    private val subTv = TextView(act)
+    private val qualTv = TextView(act)
+    private val mid = LinearLayout(act)
+    private val bottom = LinearLayout(act)
+    private val timeTv = TextView(act)
+    private val bar = DefaultTimeBar(act)
+    private val playBtn: ImageButton
+    private val bigPlay: ImageButton
+    private val volBtn: ImageButton
+    private val lockBtn: ImageButton
+    private val btnRow = FrameLayout(act)
+    private val seekToast = TextView(act)
+    private val ind = LinearLayout(act)
+    private val indIcon = ImageView(act)
+    private val indFill = View(act)
+    private val indTrack = FrameLayout(act)
+    private val indTv = TextView(act)
+
+    private var shown = true
+    private var locked = false
+    private var scrubbing = false
+    private var remaining = true
+
+    private val tick = object : Runnable {
+        override fun run() { refresh(); h.postDelayed(this, 250) }
+    }
+    private val hide = Runnable { if (!scrubbing) setShown(false) }
+
+    init {
+        visibility = GONE
+        val touch = View(act)
+        addView(touch, LayoutParams(-1, -1))
+        setupGestures(touch)
+
+        // ---- top: title block left, text buttons right ----
+        topBar.setPadding(dp(24), dp(14), dp(24), dp(30))
+        topBar.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xB3000000.toInt(), 0))
+        val tl = titleBox; tl.orientation = LinearLayout.VERTICAL
+        titleTv.setTextColor(Color.WHITE); titleTv.textSize = 20f; titleTv.typeface = Typeface.DEFAULT_BOLD; titleTv.maxLines = 1
+        titleTv.ellipsize = android.text.TextUtils.TruncateAt.END
+        subTv.setTextColor(0xCCFFFFFF.toInt()); subTv.textSize = 12f
+        tl.addView(titleTv); tl.addView(subTv)
+        topBar.addView(tl, LayoutParams(-2, -2, Gravity.START or Gravity.TOP).also { it.marginEnd = dp(360) })
+        val tr = btnBox; tr.gravity = Gravity.CENTER_VERTICAL
+        tr.addView(textBtn(R.drawable.nc_video, "Video", qualTv) { cb.panel("video") })
+        tr.addView(textBtn(R.drawable.nc_cc, "Audio & Subtitles", null) { cb.panel("subs") })
+        tr.addView(textBtn(R.drawable.nc_next, "Next Episode", null) { cb.next() })
+        topBar.addView(tr, LayoutParams(-2, -2, Gravity.END or Gravity.TOP))
+        addView(topBar, LayoutParams(-1, -2, Gravity.TOP))
+
+        // ---- middle: replay 10 / play / forward 10 ----
+        mid.gravity = Gravity.CENTER
+        mid.addView(skipBtn(false) { seekBy(-10_000) }, LinearLayout.LayoutParams(dp(64), dp(64)))
+        bigPlay = icon(R.drawable.nc_pause) { togglePlay() }
+        bigPlay.setPadding(dp(8), dp(8), dp(8), dp(8))
+        mid.addView(bigPlay, LinearLayout.LayoutParams(dp(84), dp(84)).also { it.setMargins(dp(56), 0, dp(56), 0) })
+        mid.addView(skipBtn(true) { seekBy(10_000) }, LinearLayout.LayoutParams(dp(64), dp(64)))
+        addView(mid, LayoutParams(-2, -2, Gravity.CENTER))
+
+        // ---- bottom: seekbar + time, then the button row ----
+        bottom.orientation = LinearLayout.VERTICAL
+        bottom.setPadding(dp(24), dp(30), dp(24), dp(10))
+        bottom.background = GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xB3000000.toInt(), 0))
+        val line = LinearLayout(act); line.gravity = Gravity.CENTER_VERTICAL
+        bar.setPlayedColor(accent); bar.setScrubberColor(accent)
+        bar.setBufferedColor(0x66FFFFFF); bar.setUnplayedColor(0x33FFFFFF)
+        bar.addListener(object : TimeBar.OnScrubListener {
+            override fun onScrubStart(t: TimeBar, position: Long) { scrubbing = true; h.removeCallbacks(hide) }
+            override fun onScrubMove(t: TimeBar, position: Long) { timeTv.text = fmt(position) }
+            override fun onScrubStop(t: TimeBar, position: Long, canceled: Boolean) {
+                scrubbing = false
+                if (!canceled) seekToMs(position)
+                poke()
+            }
+        })
+        line.addView(bar, LinearLayout.LayoutParams(0, dp(30), 1f))
+        timeTv.setTextColor(Color.WHITE); timeTv.textSize = 14f; timeTv.setPadding(dp(14), 0, 0, 0)
+        timeTv.setOnClickListener { remaining = !remaining; refresh() }
+        line.addView(timeTv, LinearLayout.LayoutParams(-2, -2))
+        bottom.addView(line, LinearLayout.LayoutParams(-1, -2))
+
+        // row: [play][volume] ...... [Episodes ^] ...... [lock][cast][exit]
+        val left = LinearLayout(act); left.gravity = Gravity.CENTER_VERTICAL
+        playBtn = icon(R.drawable.nc_pause) { togglePlay() }
+        volBtn = icon(R.drawable.nc_vol) { cb.mute() }
+        left.addView(playBtn, LinearLayout.LayoutParams(dp(46), dp(46)))
+        left.addView(volBtn, LinearLayout.LayoutParams(dp(46), dp(46)))
+        btnRow.addView(left, LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL))
+        val ep = LinearLayout(act); ep.gravity = Gravity.CENTER
+        val epT = TextView(act); epT.text = "Episodes"; epT.setTextColor(Color.WHITE); epT.textSize = 15f; epT.typeface = Typeface.DEFAULT_BOLD
+        val epI = ImageView(act); epI.setImageResource(R.drawable.nc_chev_up)
+        ep.addView(epT); ep.addView(epI, LinearLayout.LayoutParams(dp(22), dp(22)).also { it.marginStart = dp(4) })
+        ep.setPadding(dp(14), dp(10), dp(14), dp(10))
+        ep.setOnClickListener { cb.panel("episodes") }
+        btnRow.addView(ep, LayoutParams(-2, -2, Gravity.CENTER))
+        val right = LinearLayout(act); right.gravity = Gravity.CENTER_VERTICAL
+        lockBtn = icon(R.drawable.nc_unlock) { setLocked(true) }
+        right.addView(lockBtn, LinearLayout.LayoutParams(dp(46), dp(46)))
+        right.addView(icon(R.drawable.nc_cast) { cb.cast() }, LinearLayout.LayoutParams(dp(46), dp(46)))
+        right.addView(icon(R.drawable.nc_fsexit) { cb.back() }, LinearLayout.LayoutParams(dp(46), dp(46)))
+        btnRow.addView(right, LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL))
+        bottom.addView(btnRow, LinearLayout.LayoutParams(-1, dp(48)))
+        addView(bottom, LayoutParams(-1, -2, Gravity.BOTTOM))
+
+        // ---- seek toast + brightness/volume indicator ----
+        seekToast.setTextColor(Color.WHITE); seekToast.textSize = 22f; seekToast.gravity = Gravity.CENTER
+        seekToast.setPadding(dp(16), dp(8), dp(16), dp(8)); seekToast.visibility = GONE
+        seekToast.background = GradientDrawable().also { it.cornerRadius = dp(12).toFloat(); it.setColor(0xAA000000.toInt()) }
+        addView(seekToast, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL or Gravity.TOP).also { it.topMargin = dp(80) })
+
+        ind.orientation = LinearLayout.VERTICAL; ind.gravity = Gravity.CENTER_HORIZONTAL
+        ind.setPadding(dp(10), dp(12), dp(10), dp(12)); ind.visibility = GONE
+        ind.background = GradientDrawable().also { it.cornerRadius = dp(16).toFloat(); it.setColor(0xAA000000.toInt()) }
+        indTv.setTextColor(Color.WHITE); indTv.textSize = 12f; indTv.gravity = Gravity.CENTER
+        ind.addView(indTv, LinearLayout.LayoutParams(-2, -2))
+        indTrack.background = GradientDrawable().also { it.cornerRadius = dp(3).toFloat(); it.setColor(0x44FFFFFF) }
+        indFill.background = GradientDrawable().also { it.cornerRadius = dp(3).toFloat(); it.setColor(accent) }
+        indTrack.addView(indFill, LayoutParams(-1, 0, Gravity.BOTTOM))
+        ind.addView(indTrack, LinearLayout.LayoutParams(dp(6), dp(120)).also { it.setMargins(0, dp(8), 0, dp(8)) })
+        ind.addView(indIcon, LinearLayout.LayoutParams(dp(22), dp(22)))
+        addView(ind, LayoutParams(-2, -2, Gravity.CENTER_VERTICAL))
+    }
+
+    /** Landscape: title left, buttons right on one line. Portrait: buttons drop under the title and the labels shorten. */
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+        super.onSizeChanged(w, h, ow, oh)
+        val portrait = w < dp(600)
+        val tl = titleBox.layoutParams as LayoutParams
+        val tr = btnBox.layoutParams as LayoutParams
+        if (portrait) {
+            tl.marginEnd = 0
+            tr.gravity = Gravity.START or Gravity.TOP; tr.topMargin = dp(52); tr.marginStart = 0
+            qualTv.visibility = GONE
+            for (t in labels) t.textSize = 12f
+        } else {
+            tl.marginEnd = dp(360)
+            tr.gravity = Gravity.END or Gravity.TOP; tr.topMargin = 0
+            qualTv.visibility = VISIBLE
+            for (t in labels) t.textSize = 14f
+        }
+        titleBox.layoutParams = tl; btnBox.layoutParams = tr
+        val ml = mid.layoutParams
+        for (i in 0 until mid.childCount) { val c = mid.getChildAt(i); val lp = c.layoutParams as LinearLayout.LayoutParams
+            if (i == 1) { val m = if (portrait) dp(28) else dp(56); lp.setMargins(m, 0, m, 0); c.layoutParams = lp } }
+    }
+
+    private fun icon(res: Int, click: () -> Unit): ImageButton {
+        val b = ImageButton(act)
+        b.setImageResource(res)
+        b.setBackgroundColor(Color.TRANSPARENT)
+        b.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        b.setPadding(dp(10), dp(10), dp(10), dp(10))
+        b.setOnClickListener { click(); poke() }
+        return b
+    }
+
+    /** Text button with a small icon, like "[ ] Video  Auto". [extra] is an optional dim value shown after the label. */
+    private fun textBtn(res: Int, label: String, extra: TextView?, click: () -> Unit): View {
+        val l = LinearLayout(act); l.gravity = Gravity.CENTER_VERTICAL
+        l.setPadding(dp(12), dp(8), dp(12), dp(8))
+        val i = ImageView(act); i.setImageResource(res)
+        l.addView(i, LinearLayout.LayoutParams(dp(20), dp(20)))
+        val t = TextView(act); t.text = label; t.setTextColor(Color.WHITE); t.textSize = 14f; t.typeface = Typeface.DEFAULT_BOLD
+        t.setPadding(dp(8), 0, 0, 0)
+        l.addView(t)
+        if (label != "Video") labels.add(t)
+        if (extra != null) { extra.setTextColor(0xAAFFFFFF.toInt()); extra.textSize = 12f; extra.setPadding(dp(8), 0, 0, 0); l.addView(extra) }
+        l.setOnClickListener { click(); poke() }
+        return l
+    }
+
+    /** Replay-10 / forward-10: a circular arrow with "10" in the middle (forward = mirrored arrow). */
+    private fun skipBtn(fwd: Boolean, click: () -> Unit): View {
+        val f = FrameLayout(act)
+        val i = ImageView(act); i.setImageResource(R.drawable.nc_replay)
+        i.scaleType = ImageView.ScaleType.FIT_CENTER
+        if (fwd) i.scaleX = -1f
+        f.addView(i, LayoutParams(-1, -1))
+        val t = TextView(act); t.text = "10"; t.setTextColor(Color.WHITE); t.textSize = 13f; t.typeface = Typeface.DEFAULT_BOLD
+        t.gravity = Gravity.CENTER
+        f.addView(t, LayoutParams(-1, -1).also { it.topMargin = dp(4) })
+        f.setPadding(dp(4), dp(4), dp(4), dp(4))
+        f.setOnClickListener { click(); poke() }
+        return f
+    }
+
+    // ---------- show / hide ----------
+    fun open() {
+        visibility = VISIBLE
+        setLocked(false)
+        setShown(true)
+        loadInfo()
+        h.removeCallbacks(tick); h.post(tick)
+    }
+
+    fun close() {
+        visibility = GONE
+        h.removeCallbacks(tick); h.removeCallbacks(hide)
+        ind.visibility = GONE; seekToast.visibility = GONE
+    }
+
+    /** A page panel (settings, episodes) is open: step aside so the page gets the touches. */
+    fun suspend() { visibility = GONE; h.removeCallbacks(hide) }
+    fun resumeFromMenu() { if (parent != null) { visibility = VISIBLE; setShown(true); loadInfo() } }
+
+    fun refreshInfo() = loadInfo()
+
+    private fun loadInfo() {
+        cb.info { t, s, q, muted ->
+            act.runOnUiThread {
+                titleTv.text = t; subTv.text = s; qualTv.text = q
+                volBtn.setImageResource(if (muted) R.drawable.nc_mute else R.drawable.nc_vol)
+            }
+        }
+    }
+
+    private fun setShown(on: Boolean) {
+        shown = on
+        val show = on && !locked
+        topBar.visibility = if (show) VISIBLE else GONE
+        mid.visibility = if (show) VISIBLE else GONE
+        bottom.visibility = if (on) VISIBLE else GONE
+        (bottom.getChildAt(0)).visibility = if (locked) GONE else VISIBLE
+        for (i in 0 until btnRow.childCount) btnRow.getChildAt(i).visibility = if (locked && i != 2) GONE else VISIBLE
+        if (locked) { val r = btnRow.getChildAt(2) as LinearLayout; for (i in 0 until r.childCount) r.getChildAt(i).visibility = if (r.getChildAt(i) === lockBtn) VISIBLE else GONE }
+        else { val r = btnRow.getChildAt(2) as LinearLayout; for (i in 0 until r.childCount) r.getChildAt(i).visibility = VISIBLE }
+        h.removeCallbacks(hide)
+        if (on) h.postDelayed(hide, if (locked) 2500 else 3500)
+    }
+
+    private fun poke() { if (shown) setShown(true) }
+
+    private fun setLocked(l: Boolean) {
+        locked = l
+        lockBtn.setImageResource(if (l) R.drawable.nc_lock else R.drawable.nc_unlock)
+        lockBtn.setOnClickListener { setLocked(!locked) }
+        setShown(true)
+    }
+
+    // ---------- actions ----------
+    /** Play / pause straight on the player (the real source of truth), then tell the page. */
+    private fun togglePlay() {
+        val p = player() ?: return
+        if (p.playbackState == Player.STATE_ENDED) { p.seekTo(0); p.playWhenReady = true }
+        else p.playWhenReady = !p.playWhenReady
+        val playing = p.playWhenReady
+        cb.synced(!playing)
+        val icon = if (playing) R.drawable.nc_pause else R.drawable.nc_play
+        playBtn.setImageResource(icon); bigPlay.setImageResource(icon)
+    }
+
+    private fun seekBy(ms: Long) {
+        val p = player() ?: return
+        val d = if (p.duration == C.TIME_UNSET) Long.MAX_VALUE else p.duration
+        p.seekTo((p.currentPosition + ms).coerceIn(0, d))
+        flash(if (ms > 0) "+${ms / 1000}s" else "${ms / 1000}s")
+    }
+
+    private fun seekToMs(ms: Long) { player()?.seekTo(ms.coerceAtLeast(0)) }
+
+    private fun flash(text: String) {
+        seekToast.text = text; seekToast.visibility = VISIBLE
+        h.removeCallbacks(hideToast); h.postDelayed(hideToast, 700)
+    }
+    private val hideToast = Runnable { seekToast.visibility = GONE }
+    private val hideInd = Runnable { ind.visibility = GONE }
+
+    private fun refresh() {
+        val p = player() ?: return
+        val icon = if (p.playWhenReady && p.playbackState != Player.STATE_ENDED) R.drawable.nc_pause else R.drawable.nc_play
+        playBtn.setImageResource(icon); bigPlay.setImageResource(icon)
+        if (scrubbing) return
+        val d = if (p.duration == C.TIME_UNSET) 0L else p.duration
+        bar.setDuration(d)
+        bar.setPosition(p.currentPosition)
+        bar.setBufferedPosition(p.bufferedPosition)
+        timeTv.text = if (remaining && d > 0) fmt(d - p.currentPosition) else fmt(p.currentPosition)
+    }
+
+    private fun fmt(ms: Long): String {
+        val s = (ms / 1000).coerceAtLeast(0)
+        val hh = s / 3600; val mm = (s % 3600) / 60; val ss = s % 60
+        return if (hh > 0) String.format("%d:%02d:%02d", hh, mm, ss) else String.format("%d:%02d", mm, ss)
+    }
+
+    // ---------- gestures ----------
+    private fun setupGestures(v: View) {
+        val slop = ViewConfiguration.get(act).scaledTouchSlop
+        val am = act.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        var downX = 0f; var downY = 0f
+        var mode = 0 // 0 none, 1 seek, 2 brightness, 3 volume
+        var startPos = 0L; var startBright = 0f; var startVol = 0f
+        var lastTapT = 0L; var lastTapX = 0f
+        var pendingTap: Runnable? = null
+        var target = 0L
+
+        v.setOnTouchListener { view, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = e.x; downY = e.y; mode = 0
+                    startPos = player()?.currentPosition ?: 0
+                    startBright = currentBrightness()
+                    startVol = am.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (locked) return@setOnTouchListener true
+                    val dx = e.x - downX; val dy = e.y - downY
+                    if (mode == 0 && (abs(dx) > slop * 2 || abs(dy) > slop * 2)) {
+                        mode = if (abs(dx) > abs(dy)) 1 else if (downX < view.width / 2f) 2 else 3
+                        pendingTap?.let { h.removeCallbacks(it) }
+                    }
+                    when (mode) {
+                        1 -> {
+                            val p = player() ?: return@setOnTouchListener true
+                            val d = if (p.duration == C.TIME_UNSET) 0L else p.duration
+                            target = (startPos + (dx / view.width * 120_000f).toLong()).coerceIn(0, d)
+                            val diff = (target - startPos) / 1000
+                            flash(fmt(target) + "  (" + (if (diff >= 0) "+" else "") + diff + "s)")
+                        }
+                        2 -> {
+                            val f = (startBright - dy / (view.height * 0.8f)).coerceIn(0.01f, 1f)
+                            setBrightness(f); showInd(true, f)
+                        }
+                        3 -> {
+                            val f = (startVol - dy / (view.height * 0.8f)).coerceIn(0f, 1f)
+                            am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(f * am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0)
+                            showInd(false, f)
+                        }
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (mode == 1) { seekToMs(target); h.removeCallbacks(hideToast); h.postDelayed(hideToast, 500) }
+                    else if (mode == 0 && abs(e.x - downX) < slop * 2 && abs(e.y - downY) < slop * 2) {
+                        val now = System.currentTimeMillis()
+                        if (!locked && now - lastTapT < 350 && abs(e.x - lastTapX) < dp(80)) {
+                            pendingTap?.let { h.removeCallbacks(it) }
+                            if (e.x > view.width * 0.35f && e.x < view.width * 0.65f) togglePlay()
+                            else seekBy(if (e.x < view.width / 2f) -10_000 else 10_000)
+                            lastTapT = 0
+                        } else {
+                            lastTapT = now; lastTapX = e.x
+                            val r = Runnable { setShown(!shown) }
+                            pendingTap = r
+                            h.postDelayed(r, 350)
+                        }
+                    }
+                    mode = 0
+                    true
+                }
+                else -> true
+            }
+        }
+    }
+
+    /** Indicator on the opposite side of the finger: brightness (left drag) → right edge, volume (right drag) → left edge. */
+    private fun showInd(brightness: Boolean, f: Float) {
+        indIcon.setImageResource(if (brightness) R.drawable.nc_bright else R.drawable.nc_vol)
+        indTv.text = "${Math.round(f * 100)}%"
+        val lp = ind.layoutParams as LayoutParams
+        lp.gravity = Gravity.CENTER_VERTICAL or (if (brightness) Gravity.END else Gravity.START)
+        lp.marginStart = dp(24); lp.marginEnd = dp(24)
+        ind.layoutParams = lp
+        val fl = indFill.layoutParams; fl.height = (dp(120) * f).toInt(); indFill.layoutParams = fl
+        ind.visibility = VISIBLE
+        h.removeCallbacks(hideInd); h.postDelayed(hideInd, 900)
+    }
+
+    private fun currentBrightness(): Float {
+        val b = act.window.attributes.screenBrightness
+        if (b >= 0) return b
+        return try { Settings.System.getInt(act.contentResolver, Settings.System.SCREEN_BRIGHTNESS) / 255f } catch (e: Exception) { 0.5f }
+    }
+
+    private fun setBrightness(f: Float) {
+        val lp = act.window.attributes
+        lp.screenBrightness = f
+        act.window.attributes = lp
+    }
+}
