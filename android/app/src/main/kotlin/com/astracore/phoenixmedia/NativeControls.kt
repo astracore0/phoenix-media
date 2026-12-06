@@ -39,6 +39,7 @@ import kotlin.math.abs
 @UnstableApi
 class NativeControls(
     private val act: Activity,
+    private val scale: Float,
     private val player: () -> ExoPlayer?,
     private val cb: Callbacks
 ) : FrameLayout(act) {
@@ -51,13 +52,16 @@ class NativeControls(
         fun synced(paused: Boolean)      // tell the page the player was paused / resumed
         fun mute()
         fun cast()
-        fun info(done: (title: String, sub: String, quality: String, muted: Boolean) -> Unit)
+        fun info(done: (title: String, sub: String, quality: String, muted: Boolean, skip: String) -> Unit)
+        fun chapters(done: (LongArray, List<String>) -> Unit)
+        fun skip()                       // skip opening / ending / next chapter (whatever the page offers)
+        fun ui(shown: Boolean)           // controls shown or hidden (the page shows the pause info only while they are hidden)
     }
 
     private val accent = Color.parseColor("#E5383B")
     private val h = Handler(Looper.getMainLooper())
     private val dm = act.resources.displayMetrics
-    private fun dp(v: Int) = (v * dm.density).toInt()
+    private fun dp(v: Int) = (v * dm.density * scale).toInt()
 
     private val topBar = FrameLayout(act)
     private val titleBox = LinearLayout(act)
@@ -81,6 +85,13 @@ class NativeControls(
     private val indFill = View(act)
     private val indTrack = FrameLayout(act)
     private val indTv = TextView(act)
+    private val chapTv = TextView(act)
+    private val skipPill = TextView(act)
+    private val allLabels = ArrayList<TextView>()
+    private lateinit var chapBtn: View
+    private var chapStarts = LongArray(0)
+    private var chapNames: List<String> = emptyList()
+    private var skipLabel = ""
 
     private var shown = true
     private var locked = false
@@ -88,7 +99,8 @@ class NativeControls(
     private var remaining = true
 
     private val tick = object : Runnable {
-        override fun run() { refresh(); h.postDelayed(this, 250) }
+        private var n = 0
+        override fun run() { refresh(); if (++n % 4 == 0) loadInfo(); h.postDelayed(this, 250) }
     }
     private val hide = Runnable { if (!scrubbing) setShown(false) }
 
@@ -102,19 +114,22 @@ class NativeControls(
         topBar.setPadding(dp(24), dp(14), dp(24), dp(30))
         topBar.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xB3000000.toInt(), 0))
         val tl = titleBox; tl.orientation = LinearLayout.VERTICAL
-        titleTv.setTextColor(Color.WHITE); titleTv.textSize = 20f; titleTv.typeface = Typeface.DEFAULT_BOLD; titleTv.maxLines = 1
+        titleTv.setTextColor(Color.WHITE); titleTv.textSize = 20f * scale; titleTv.typeface = Typeface.DEFAULT_BOLD; titleTv.maxLines = 1
         titleTv.ellipsize = android.text.TextUtils.TruncateAt.END
-        subTv.setTextColor(0xCCFFFFFF.toInt()); subTv.textSize = 12f
+        subTv.setTextColor(0xCCFFFFFF.toInt()); subTv.textSize = 12f * scale
         tl.addView(titleTv); tl.addView(subTv)
         topBar.addView(tl, LayoutParams(-2, -2, Gravity.START or Gravity.TOP).also { it.marginEnd = dp(360) })
         val tr = btnBox; tr.gravity = Gravity.CENTER_VERTICAL
         tr.addView(textBtn(R.drawable.nc_video, "Video", qualTv) { cb.panel("video") })
+        chapBtn = textBtn(R.drawable.nc_chapters, "Chapters", null) { cb.panel("chapters") }
+        chapBtn.visibility = GONE
+        tr.addView(chapBtn)
         tr.addView(textBtn(R.drawable.nc_cc, "Audio & Subtitles", null) { cb.panel("subs") })
         tr.addView(textBtn(R.drawable.nc_next, "Next Episode", null) { cb.next() })
         topBar.addView(tr, LayoutParams(-2, -2, Gravity.END or Gravity.TOP))
         // the title never runs under the buttons: it gets exactly the room that is left
         tr.addOnLayoutChangeListener { _, l, _, r, _, _, _, _, _ ->
-            if (width < dp(600)) return@addOnLayoutChangeListener
+            if (width < (600 * dm.density)) return@addOnLayoutChangeListener
             val lp = tl.layoutParams as LayoutParams; val m = (r - l) + dp(16)
             if (lp.marginEnd != m) { lp.marginEnd = m; tl.layoutParams = lp }
         }
@@ -139,7 +154,7 @@ class NativeControls(
         bar.setBufferedColor(0x66FFFFFF); bar.setUnplayedColor(0x33FFFFFF)
         bar.addListener(object : TimeBar.OnScrubListener {
             override fun onScrubStart(t: TimeBar, position: Long) { scrubbing = true; h.removeCallbacks(hide) }
-            override fun onScrubMove(t: TimeBar, position: Long) { timeTv.text = fmt(position) }
+            override fun onScrubMove(t: TimeBar, position: Long) { timeTv.text = fmt(position); val c = chapterAt(position); flash(if (c != null) fmt(position) + "  \u00b7  " + c else fmt(position)) }
             override fun onScrubStop(t: TimeBar, position: Long, canceled: Boolean) {
                 scrubbing = false
                 if (!canceled) seekToMs(position)
@@ -147,7 +162,7 @@ class NativeControls(
             }
         })
         line.addView(bar, LinearLayout.LayoutParams(0, dp(30), 1f))
-        timeTv.setTextColor(Color.WHITE); timeTv.textSize = 14f; timeTv.setPadding(dp(14), 0, 0, 0)
+        timeTv.setTextColor(Color.WHITE); timeTv.textSize = 14f * scale; timeTv.setPadding(dp(14), 0, 0, 0)
         timeTv.setOnClickListener { remaining = !remaining; refresh() }
         line.addView(timeTv, LinearLayout.LayoutParams(-2, -2))
         bottom.addView(line, LinearLayout.LayoutParams(-1, -2))
@@ -162,7 +177,7 @@ class NativeControls(
         left.addView(volBtn, LinearLayout.LayoutParams(dp(46), dp(46)))
         btnRow.addView(left, LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL))
         val ep = LinearLayout(act); ep.gravity = Gravity.CENTER
-        val epT = TextView(act); epT.text = "Episodes"; epT.setTextColor(Color.WHITE); epT.textSize = 15f; epT.typeface = Typeface.DEFAULT_BOLD
+        val epT = TextView(act); epT.text = "Episodes"; epT.setTextColor(Color.WHITE); epT.textSize = 15f * scale; epT.typeface = Typeface.DEFAULT_BOLD
         val epI = ImageView(act); epI.setImageResource(R.drawable.nc_chev_up)
         ep.addView(epT); ep.addView(epI, LinearLayout.LayoutParams(dp(22), dp(22)).also { it.marginStart = dp(4) })
         ep.setPadding(dp(14), dp(10), dp(14), dp(10))
@@ -176,9 +191,18 @@ class NativeControls(
         btnRow.addView(right, LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL))
         bottom.addView(btnRow, LinearLayout.LayoutParams(-1, dp(48)))
         addView(bottom, LayoutParams(-1, -2, Gravity.BOTTOM))
+        chapTv.setTextColor(0xE6FFFFFF.toInt()); chapTv.textSize = 12f * scale; chapTv.maxLines = 1; chapTv.visibility = GONE
+        chapTv.setPadding(dp(10), dp(4), dp(10), dp(4)); chapTv.ellipsize = android.text.TextUtils.TruncateAt.END
+        chapTv.background = GradientDrawable().also { it.cornerRadius = dp(10).toFloat(); it.setColor(0x66000000) }
+        addView(chapTv, LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).also { it.bottomMargin = dp(104); it.marginStart = dp(26) })
+        skipPill.setTextColor(Color.WHITE); skipPill.textSize = 14f * scale; skipPill.typeface = Typeface.DEFAULT_BOLD; skipPill.visibility = GONE
+        skipPill.setPadding(dp(18), dp(10), dp(18), dp(10))
+        skipPill.background = GradientDrawable().also { it.cornerRadius = dp(22).toFloat(); it.setColor(0xCC141417.toInt()); it.setStroke(dp(1), 0x55FFFFFF) }
+        skipPill.setOnClickListener { cb.skip() }
+        addView(skipPill, LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).also { it.bottomMargin = dp(104); it.marginEnd = dp(26) })
 
         // ---- seek toast + brightness/volume indicator ----
-        seekToast.setTextColor(Color.WHITE); seekToast.textSize = 22f; seekToast.gravity = Gravity.CENTER
+        seekToast.setTextColor(Color.WHITE); seekToast.textSize = 22f * scale; seekToast.gravity = Gravity.CENTER
         seekToast.setPadding(dp(16), dp(8), dp(16), dp(8)); seekToast.visibility = GONE
         seekToast.background = GradientDrawable().also { it.cornerRadius = dp(12).toFloat(); it.setColor(0xAA000000.toInt()) }
         addView(seekToast, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL or Gravity.TOP).also { it.topMargin = dp(80) })
@@ -186,7 +210,7 @@ class NativeControls(
         ind.orientation = LinearLayout.VERTICAL; ind.gravity = Gravity.CENTER_HORIZONTAL
         ind.setPadding(dp(10), dp(12), dp(10), dp(12)); ind.visibility = GONE
         ind.background = GradientDrawable().also { it.cornerRadius = dp(16).toFloat(); it.setColor(0xAA000000.toInt()) }
-        indTv.setTextColor(Color.WHITE); indTv.textSize = 12f; indTv.gravity = Gravity.CENTER
+        indTv.setTextColor(Color.WHITE); indTv.textSize = 12f * scale; indTv.gravity = Gravity.CENTER
         ind.addView(indTv, LinearLayout.LayoutParams(-2, -2))
         indTrack.background = GradientDrawable().also { it.cornerRadius = dp(3).toFloat(); it.setColor(0x44FFFFFF) }
         indFill.background = GradientDrawable().also { it.cornerRadius = dp(3).toFloat(); it.setColor(accent) }
@@ -199,23 +223,35 @@ class NativeControls(
     /** Landscape: title left, buttons right on one line. Portrait: buttons drop under the title and the labels shorten. */
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         super.onSizeChanged(w, h, ow, oh)
-        val portrait = w < dp(600)
+        val portrait = w < (600 * dm.density)
         val tl = titleBox.layoutParams as LayoutParams
         val tr = btnBox.layoutParams as LayoutParams
         if (portrait) {
             tl.marginEnd = 0
             tr.gravity = Gravity.START or Gravity.TOP; tr.topMargin = dp(52); tr.marginStart = 0
             qualTv.visibility = GONE
-            for (t in labels) t.textSize = 12f
+            for (t in labels) t.textSize = 12f * scale
         } else {
             tl.marginEnd = dp(360)
             tr.gravity = Gravity.END or Gravity.TOP; tr.topMargin = 0
             qualTv.visibility = VISIBLE
-            for (t in labels) t.textSize = 14f
+            for (t in labels) t.textSize = 14f * scale
         }
         titleBox.layoutParams = tl; btnBox.layoutParams = tr
+        if (!portrait) post { fitTop() }
         for (i in 0 until mid.childCount) { val c = mid.getChildAt(i); val lp = c.layoutParams as LinearLayout.LayoutParams
             if (i == 1) { val m = if (portrait) dp(22) else dp(44); lp.setMargins(m, 0, m, 0); c.layoutParams = lp } }
+    }
+
+    /** Not enough room for the words (small screen / big UI size)? Drop the long quality text first, then show icons only. */
+    private fun fitTop() {
+        val w = width; if (w < (600 * dm.density)) return
+        for (t in allLabels) t.visibility = VISIBLE
+        qualTv.visibility = VISIBLE
+        val spec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        fun need(): Int { btnBox.measure(spec, spec); return btnBox.measuredWidth + dp(48) + dp(190) }
+        if (need() > w) qualTv.visibility = GONE
+        if (need() > w) for (t in allLabels) t.visibility = GONE
     }
 
     /** Bottom-row buttons: a little larger glyph so play / previous / next / volume read at the same size. */
@@ -236,11 +272,12 @@ class NativeControls(
         l.setPadding(dp(12), dp(8), dp(12), dp(8))
         val i = ImageView(act); i.setImageResource(res)
         l.addView(i, LinearLayout.LayoutParams(dp(20), dp(20)))
-        val t = TextView(act); t.text = label; t.setTextColor(Color.WHITE); t.textSize = 14f; t.typeface = Typeface.DEFAULT_BOLD
+        val t = TextView(act); t.text = label; t.setTextColor(Color.WHITE); t.textSize = 14f * scale; t.typeface = Typeface.DEFAULT_BOLD
         t.setPadding(dp(8), 0, 0, 0)
         l.addView(t)
+        allLabels.add(t); t.tag = label
         if (label != "Video") labels.add(t)
-        if (extra != null) { extra.setTextColor(0xAAFFFFFF.toInt()); extra.textSize = 12f; extra.setPadding(dp(8), 0, 0, 0); extra.maxLines = 1; extra.maxWidth = dp(120); extra.ellipsize = android.text.TextUtils.TruncateAt.END; l.addView(extra) }
+        if (extra != null) { extra.setTextColor(0xAAFFFFFF.toInt()); extra.textSize = 12f * scale; extra.setPadding(dp(8), 0, 0, 0); extra.maxLines = 1; extra.maxWidth = dp(120); extra.ellipsize = android.text.TextUtils.TruncateAt.END; l.addView(extra) }
         l.setOnClickListener { click(); poke() }
         return l
     }
@@ -252,7 +289,7 @@ class NativeControls(
         i.scaleType = ImageView.ScaleType.FIT_CENTER
         if (fwd) i.scaleX = -1f
         f.addView(i, LayoutParams(-1, -1))
-        val t = TextView(act); t.text = "10"; t.setTextColor(Color.WHITE); t.textSize = 10f; t.typeface = Typeface.DEFAULT_BOLD
+        val t = TextView(act); t.text = "10"; t.setTextColor(Color.WHITE); t.textSize = 10f * scale; t.typeface = Typeface.DEFAULT_BOLD
         t.gravity = Gravity.CENTER
         f.addView(t, LayoutParams(-1, -1).also { it.topMargin = dp(3) })
         f.setPadding(dp(2), dp(2), dp(2), dp(2))
@@ -265,7 +302,7 @@ class NativeControls(
         visibility = VISIBLE
         setLocked(false)
         setShown(true)
-        loadInfo()
+        loadInfo(); loadChapters()
         h.removeCallbacks(tick); h.post(tick)
     }
 
@@ -277,17 +314,41 @@ class NativeControls(
 
     /** A page panel (settings, episodes) is open: step aside so the page gets the touches. */
     fun suspend() { visibility = GONE; h.removeCallbacks(hide) }
-    fun resumeFromMenu() { if (parent != null) { visibility = VISIBLE; setShown(true); loadInfo() } }
+    fun resumeFromMenu() { if (parent != null) { visibility = VISIBLE; setShown(true); loadInfo(); loadChapters() } }
 
     fun refreshInfo() = loadInfo()
 
     private fun loadInfo() {
-        cb.info { t, s, q, muted ->
+        cb.info { t, s, q, muted, skip ->
             act.runOnUiThread {
-                titleTv.text = t; subTv.text = s; qualTv.text = q.removePrefix("Quality").trim(' ', ':').substringBefore('\u00b7').trim()
+                val short = q.removePrefix("Quality").trim(' ', ':').substringBefore('\u00b7').trim()
+                if (titleTv.text.toString() != t || qualTv.text.toString() != short) { titleTv.text = t; subTv.text = s; qualTv.text = short; if (width > 0) post { fitTop() } }
                 volBtn.setImageResource(if (muted) R.drawable.nc_mute else R.drawable.nc_vol)
+                skipLabel = skip; skipPill.text = skip
+                skipPill.visibility = if (skip.isNotEmpty() && !locked) VISIBLE else GONE
             }
         }
+    }
+
+    private fun loadChapters() {
+        cb.chapters { starts, names ->
+            act.runOnUiThread {
+                chapStarts = starts; chapNames = names
+                chapBtn.visibility = if (starts.isNotEmpty()) VISIBLE else GONE
+                val n = starts.size
+                // markers on the seekbar (the first chapter starts at 0, no marker needed there)
+                val marks = starts.filter { it > 0 }.toLongArray()
+                bar.setAdGroupTimesMs(marks, BooleanArray(marks.size), marks.size)
+                if (n == 0) chapTv.visibility = GONE
+                refresh()
+            }
+        }
+    }
+
+    private fun chapterAt(ms: Long): String? {
+        var r: String? = null
+        for (i in chapStarts.indices) if (ms >= chapStarts[i] - 50) r = chapNames.getOrNull(i)
+        return r
     }
 
     private fun setShown(on: Boolean) {
@@ -300,6 +361,8 @@ class NativeControls(
         for (i in 0 until btnRow.childCount) btnRow.getChildAt(i).visibility = if (locked && i != 2) GONE else VISIBLE
         if (locked) { val r = btnRow.getChildAt(2) as LinearLayout; for (i in 0 until r.childCount) r.getChildAt(i).visibility = if (r.getChildAt(i) === lockBtn) VISIBLE else GONE }
         else { val r = btnRow.getChildAt(2) as LinearLayout; for (i in 0 until r.childCount) r.getChildAt(i).visibility = VISIBLE }
+        chapTv.visibility = if (show && chapStarts.isNotEmpty() && chapTv.text.isNotEmpty()) VISIBLE else GONE
+        cb.ui(show)
         h.removeCallbacks(hide)
         if (on) h.postDelayed(hide, if (locked) 2500 else 3500)
     }
@@ -353,6 +416,8 @@ class NativeControls(
         bar.setPosition(p.currentPosition)
         bar.setBufferedPosition(p.bufferedPosition)
         timeTv.text = if (remaining && d > 0) fmt(d - p.currentPosition) else fmt(p.currentPosition)
+        val ch = if (chapStarts.isEmpty()) null else chapterAt(p.currentPosition)
+        if (ch != null) { if (chapTv.text.toString() != ch) chapTv.text = ch; if (shown && !locked) chapTv.visibility = VISIBLE } else chapTv.visibility = GONE
     }
 
     private fun fmt(ms: Long): String {

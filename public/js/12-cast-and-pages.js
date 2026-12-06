@@ -236,7 +236,7 @@ function openPlaylistOverview(folderName, episodes) {
 (function () {
   const root = document.documentElement;
   const inPlayer = () => !!document.fullscreenElement || document.body.classList.contains('fake-fs-on') ||
-    (window.innerWidth > window.innerHeight && !playerWrapper.classList.contains('no-video') && video && !video.paused);
+    (!window.AstraNative && window.innerWidth > window.innerHeight && !playerWrapper.classList.contains('no-video') && video && !video.paused);
   let locked = false;
   function sync() {
     const on = inPlayer();

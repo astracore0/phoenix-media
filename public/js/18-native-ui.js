@@ -18,6 +18,7 @@
     panel(name) {
       const sm = $('settingsModal'), dr = $('playerEpisodesDrawer');
       if (name === 'episodes') { if (dr) dr.classList.add('open'); return; }
+      if (name === 'chapters') { const cp = $('chaptersPanel'); if (cp) cp.classList.add('open'); return; }
       if (!sm) return;
       ensureUi(sm);
       setView(name === 'subs' ? 'subs' : 'video');
@@ -25,8 +26,19 @@
     },
     info() {
       const t = $('playerCurrentTitle'), m = $('topMetaLine'), q = $('qualityReadout'), v = vid();
-      return { t: t ? t.textContent.trim() : '', s: m ? m.textContent.trim() : '', q: q ? q.textContent.trim() : '', m: !!(v && v.muted) };
+      return { t: t ? t.textContent.trim() : '', s: m ? m.textContent.trim() : '', q: q ? q.textContent.trim() : '', m: !!(v && v.muted), k: this.skipLabel() };
     },
+    // chapters for the native seekbar: [{s: start seconds, t: title}]
+    chapters() { try { return (typeof chapters !== 'undefined' ? chapters : []).map((c) => ({ s: c.start, t: c.title })); } catch (e) { return []; } },
+    // the page's "Skip opening / ending" or "Next chapter" button, shown natively instead
+    skipLabel() {
+      const a = $('skipOpBtn'), b = $('skipChapterBtn');
+      const vis = (x) => x && x.style.display !== 'none';
+      if (vis(a)) { const t = $('skipOpText'); return (t && t.textContent.trim()) || 'Skip'; }
+      if (vis(b) && typeof navMode !== 'undefined' && navMode === 'chapter') return 'Next chapter';
+      return '';
+    },
+    skip() { const a = $('skipOpBtn'), b = $('skipChapterBtn'); const vis = (x) => x && x.style.display !== 'none'; if (vis(a)) a.click(); else if (vis(b)) b.click(); },
     title() { return this.info().t; }
   };
   // ---- settings panel as a streaming-app menu: one view at a time (video / filters / subs / ai / eq) ----
@@ -78,10 +90,11 @@
   }
   const sm = $('settingsModal'), dr = $('playerEpisodesDrawer'), cm = document.getElementById('tvConnectModal');
   const check = () => {
-    const open = (sm && sm.classList.contains('open')) || (dr && dr.classList.contains('open')) || (cm && cm.classList.contains('open'));
+    const cp = $('chaptersPanel');
+    const open = (sm && sm.classList.contains('open')) || (dr && dr.classList.contains('open')) || (cm && cm.classList.contains('open')) || (cp && cp.classList.contains('open'));
     if (!open && document.documentElement.classList.contains('astra-nc')) { try { AstraNative.ncResume(); } catch (e) {} }
   };
-  [sm, dr, cm].forEach((el) => { if (el) new MutationObserver(check).observe(el, { attributes: true, attributeFilter: ['class'] }); });
+  [sm, dr, cm, $('chaptersPanel')].forEach((el) => { if (el) new MutationObserver(check).observe(el, { attributes: true, attributeFilter: ['class'] }); });
 })();
 
 // ---- Native settings pages: rows are read from the web settings, changes set the same control ----

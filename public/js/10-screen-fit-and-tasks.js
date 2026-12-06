@@ -511,7 +511,7 @@ function taskCard(t) {
   const isTc = t.type === 'transcode';
   const kind = isTc ? 'Converting video' : (t.label || 'Task');
   const word = t.state === 'queued' ? 'Waiting' : { active: 'Running', paused: 'Paused', failed: 'Failed', aborted: 'Canceled', completed: 'Completed' }[grp];
-  const time = grp === 'active' ? (t.eta != null ? `about ${fmtMin(t.eta)} left` : `<span class="tc-tick" data-e="${t.elapsed || 0}" data-at="${Date.now()}">${fmtMin(t.elapsed || 0)}</span>`) : t.state === 'queued' ? 'in line' : fmtMin(t.elapsed || 0);
+  const time = t.state === 'queued' ? 'in line' : grp === 'active' ? (t.eta != null ? `about ${fmtMin(t.eta)} left` : `<span class="tc-tick" data-e="${t.elapsed || 0}" data-at="${Date.now()}">${fmtMin(t.elapsed || 0)}</span>`) : t.state === 'queued' ? 'in line' : fmtMin(t.elapsed || 0);
   const lead = grp === 'active' && t.state !== 'queued' ? `<div class="tc-ring" style="--p:${pct}"><span>${Math.round(pct)}%</span></div>`
     : `<div class="tc-ico">${grp === 'completed' ? TM_IC.done : grp === 'failed' ? TM_IC.fail : grp === 'paused' ? TM_IC.pause : t.state === 'queued' ? TM_IC.wait : TM_IC.halt}</div>`;
   let line = '';
@@ -522,7 +522,7 @@ function taskCard(t) {
   else if (t.msg && grp === 'active') line = `<div class="tc-live">${escapeHtml(t.msg)}</div>`;
   card.innerHTML = `${lead}<div class="tc-main"><div class="tc-title">${escapeHtml(cleanMediaTitle(t.title || t.file || ''))}</div>
     <div class="tc-sub"><b>${word}</b> · ${escapeHtml(kind)} · ${time}</div>
-    ${live || (grp === 'paused' && pct > 0) ? `<div class="tc-bar"><i style="width:${pct}%"></i></div>` : ''}${line}</div><div class="tc-btns"></div>`;
+    ${(live && t.state !== 'queued') || (grp === 'paused' && pct > 0) ? `<div class="tc-bar"><i style="width:${pct}%"></i></div>` : ''}${line}</div><div class="tc-btns"></div>`;
   const btns = card.querySelector('.tc-btns');
   const mk = (ic, label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tm-ic ' + (cls || ''); b.innerHTML = ic; b.setAttribute('aria-label', label); b.title = label; b.onclick = fn; btns.appendChild(b); };
   const post = async (url) => { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: t.id }) }); refreshTasks(); };
@@ -539,6 +539,7 @@ function taskCard(t) {
     });
     mk(TM_IC.open, 'Open video', '', () => openByPath(t.file));
   }
+  if (btns.children.length > 2) card.classList.add('many');
   return card;
 }
 

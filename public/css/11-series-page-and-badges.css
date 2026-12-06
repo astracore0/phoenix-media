@@ -721,7 +721,7 @@ html:not(.lite) body .site-header, html:not(.lite) body .app-tabbar {
 html.lite body .site-header, html.lite body .app-tabbar { background: #0e0e12 !important; }
 .app-tabbar button.active { color: #fff !important; }
 .app-tabbar button.active svg { color: #ff5d60; filter: drop-shadow(0 0 6px rgba(229,56,59,.55)); }
-.c1-hero, .hstat-card, .settings-card, .explorer-row, .history-deck-card, .series-card, .tm-top, .fm-search input, .home-search-box input, .set-row, .tasks-list > * {
+.c1-hero, .hstat-card, .settings-card, .explorer-row, .history-deck-card, .series-card, .tm-top, .fm-search input, .home-search-box input, .set-row, .tasks-list > .tcard {
   background:
     linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.015) 60%),
     rgba(18,18,24,.55) !important;
@@ -903,3 +903,57 @@ html.astra-native.astra-fs-on #bottomOverlay, html.astra-native.astra-fs-on #man
 .sub-card.settings-card { border-radius: 22px; }
 
 .ab-hero b { text-transform: none !important; }
+
+/* ===== Settings home: one blended glass list (profile + rows share the same surface) ===== */
+.set-home { gap: 12px !important; padding: 0 !important; background: transparent !important; }
+.set-home .set-prof, .set-home .set-card {
+  background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 55%), rgba(16,16,22,.58) !important;
+  border: 1px solid rgba(255,255,255,.13) !important; border-radius: 26px !important; overflow: hidden; width: 100%;
+  box-shadow: 0 14px 40px rgba(0,0,0,.35);
+}
+html:not(.lite) .set-home .set-prof, html:not(.lite) .set-home .set-card { -webkit-backdrop-filter: blur(22px) saturate(1.35); backdrop-filter: blur(22px) saturate(1.35); }
+.set-home .set-card { display: flex; flex-direction: column; padding: 0 !important; }
+.set-home .set-card .set-row {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  padding: 15px 18px !important; position: relative;
+}
+.set-home .set-card .set-row + .set-row::before { content: ""; position: absolute; top: 0; left: 78px; right: 0; height: 1px; background: rgba(255,255,255,.08); }
+.set-home .set-card .set-row:active { background: rgba(229,56,59,.12) !important; }
+.set-home .set-prof { padding: 18px 20px !important; }
+.set-home .set-ic { background: rgba(255,255,255,.09) !important; border: 1px solid rgba(255,255,255,.12) !important; width: 46px !important; height: 46px !important; border-radius: 14px !important; }
+.set-home .set-ic svg { width: 22px !important; height: 22px !important; }
+.set-home .set-tx small { color: rgba(255,255,255,.55) !important; }
+
+/* ===== Pause info (fullscreen): series / title / video info, plain lines at the bottom-left; only while the controls are hidden ===== */
+html.astra-nc #pausedInfoLayer {
+  position: absolute !important; left: 34px !important; right: auto !important; top: auto !important; bottom: 30px !important;
+  transform: none !important; max-width: 52% !important; display: flex !important; flex-direction: column !important; align-items: flex-start !important;
+  gap: 5px !important; padding: 0 !important; margin: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; text-align: left !important;
+  transition: opacity .2s ease;
+}
+html.astra-nc #pausedSeriesBadge { background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; color: #ff6b6e !important;
+  font-size: .72rem !important; letter-spacing: .16em !important; font-weight: 800 !important; text-transform: uppercase; }
+html.astra-nc #pausedAnimeTitle { font-size: 1.45rem !important; line-height: 1.15 !important; margin: 0 !important; font-weight: 800 !important; color: #fff !important; text-shadow: 0 2px 14px rgba(0,0,0,.65); }
+html.astra-nc #pausedEpDesc { display: none !important; }
+html.astra-nc #pausedInfoLayer .paused-stats-row { display: flex !important; flex-wrap: wrap; gap: 0 14px; margin: 2px 0 0 !important; padding: 0 !important; }
+html.astra-nc #pausedInfoLayer .paused-stat-pill { background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important;
+  font-size: .86rem !important; font-weight: 600 !important; color: rgba(255,255,255,.78) !important; box-shadow: none !important; }
+html.astra-nc.astra-nc-ui #pausedInfoLayer { opacity: 0 !important; pointer-events: none; }
+@media (orientation: portrait) { html.astra-nc #pausedInfoLayer { display: none !important; } }
+/* page buttons that the native bar now owns */
+html.astra-nc #skipOpBtn, html.astra-nc #skipChapterBtn, html.astra-nc #chapterLabel { display: none !important; }
+
+/* ===== Floating resume button: smaller, glass, out of the way of card text ===== */
+.float-resume { width: 46px !important; height: 46px !important; right: 12px !important; background: rgba(229,56,59,.88) !important; opacity: .92;
+  box-shadow: 0 6px 18px rgba(0,0,0,.45) !important; border: 1px solid rgba(255,255,255,.25) !important; }
+.float-resume svg { width: 20px; height: 20px; }
+
+/* tasks page polish (2.25.26) */
+.tm-sec { background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; margin: 10px 4px -2px; }
+.tc-title { white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+.tc-sub, .tc-live { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+.tc-btns { display: flex !important; flex-direction: row !important; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.tcard.many { flex-wrap: wrap; }
+.tcard.many .tc-btns { flex: 1 0 100%; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.08); }
+.tcard.many .tc-main { flex: 1 1 0; }
+#view-tasks > .tm-top, #view-tasks > .tm-bar, #view-tasks > .tasks-list { max-width: 720px; margin-left: auto; margin-right: auto; width: 100%; }

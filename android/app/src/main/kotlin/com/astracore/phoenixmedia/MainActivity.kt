@@ -114,23 +114,7 @@ class MainActivity : Activity() {
         web = WebView(this)
         web.setBackgroundColor(Color.TRANSPARENT)
         rootView.addView(web, FrameLayout.LayoutParams(-1, -1))
-        nc = NativeControls(this, { player }, object : NativeControls.Callbacks {
-            override fun next() = js("window.astraNc&&astraNc.next()")
-            override fun prev() = js("window.astraNc&&astraNc.prev()")
-            override fun back() = js("window.astraNc&&astraNc.back()")
-            override fun synced(paused: Boolean) = js("window.__astraPaused&&__astraPaused($paused)")
-            override fun mute() { js("window.astraNc&&astraNc.mute()"); ui.postDelayed({ nc.refreshInfo() }, 150) }
-            override fun cast() { nc.suspend(); js("window.astraNc&&astraNc.cast()") }
-            override fun panel(name: String) { nc.suspend(); js("window.astraNc&&astraNc.panel('$name')") }
-            override fun info(done: (String, String, String, Boolean) -> Unit) {
-                ui.post {
-                    web.evaluateJavascript("(window.astraNc?JSON.stringify(astraNc.info()):'{}')") { r ->
-                        val o = try { JSONObject(org.json.JSONTokener(r ?: "\"{}\"").nextValue().toString()) } catch (e: Exception) { JSONObject() }
-                        done(o.optString("t"), o.optString("s"), o.optString("q"), o.optBoolean("m"))
-                    }
-                }
-            }
-        })
+        nc = buildNc()
         rootView.addView(nc, FrameLayout.LayoutParams(-1, -1))   // above the WebView; only visible in fullscreen
         val screenBox = FrameLayout(this); screenBox.visibility = View.GONE
         screenBox.isClickable = true
@@ -236,7 +220,40 @@ class MainActivity : Activity() {
         return w / (resources.displayMetrics.density * curScale)
     }
 
+    /** The fullscreen controls. Rebuilt when the UI size setting changes, so every size and text scales with it. */
+    private fun buildNc(): NativeControls = NativeControls(this, uiScale, { player }, object : NativeControls.Callbacks {
+            override fun next() = js("window.astraNc&&astraNc.next()")
+            override fun prev() = js("window.astraNc&&astraNc.prev()")
+            override fun back() = js("window.astraNc&&astraNc.back()")
+            override fun synced(paused: Boolean) = js("window.__astraPaused&&__astraPaused($paused)")
+            override fun mute() { js("window.astraNc&&astraNc.mute()"); ui.postDelayed({ nc.refreshInfo() }, 150) }
+            override fun cast() { nc.suspend(); js("window.astraNc&&astraNc.cast()") }
+            override fun panel(name: String) { nc.suspend(); js("window.astraNc&&astraNc.panel('$name')") }
+            override fun info(done: (String, String, String, Boolean, String) -> Unit) {
+                ui.post {
+                    web.evaluateJavascript("(window.astraNc?JSON.stringify(astraNc.info()):'{}')") { r ->
+                        val o = try { JSONObject(org.json.JSONTokener(r ?: "\"{}\"").nextValue().toString()) } catch (e: Exception) { JSONObject() }
+                        done(o.optString("t"), o.optString("s"), o.optString("q"), o.optBoolean("m"), o.optString("k"))
+                    }
+                }
+            }
+            override fun chapters(done: (LongArray, List<String>) -> Unit) {
+                ui.post {
+                    web.evaluateJavascript("(window.astraNc?JSON.stringify(astraNc.chapters()):'[]')") { r ->
+                        val arr = try { org.json.JSONArray(org.json.JSONTokener(r ?: "\"[]\"").nextValue().toString()) } catch (e: Exception) { org.json.JSONArray() }
+                        val starts = LongArray(arr.length()) { (arr.getJSONObject(it).optDouble("s") * 1000).toLong() }
+                        val names = List(arr.length()) { arr.getJSONObject(it).optString("t") }
+                        done(starts, names)
+                    }
+                }
+            }
+            override fun skip() = js("window.astraNc&&astraNc.skip()")
+            override fun ui(shown: Boolean) = js("document.documentElement.classList.toggle('astra-nc-ui',$shown)")
+        })
+
     private fun applyUiScale() {
+        // rebuild the native fullscreen bar at the new size
+        run { val i = rootView.indexOfChild(nc); val was = fsLock; rootView.removeView(nc); nc = buildNc(); rootView.addView(nc, if (i >= 0) i else rootView.childCount, FrameLayout.LayoutParams(-1, -1)); if (was) nc.open() }
         web.scaleX = 1f; web.scaleY = 1f
         web.layoutParams = FrameLayout.LayoutParams(-1, -1)
         js("window.__astraViewport && window.__astraViewport(${viewportCssWidth()}); window.__astraSyncRect && setTimeout(window.__astraSyncRect, 60)")
@@ -753,8 +770,7 @@ class MainActivity : Activity() {
         @JavascriptInterface fun orientation(mode: String) {
             ui.post {
                 // Only the fullscreen player may rotate; everywhere else the screen stays upright.
-                requestedOrientation = if (mode == "landscape") ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                else if (fsLock) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                requestedOrientation = if (mode == "landscape") ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
         }
         @JavascriptInterface fun fit(zoom: Boolean) {

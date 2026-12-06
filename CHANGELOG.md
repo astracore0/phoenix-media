@@ -4,6 +4,17 @@ Every version and what is new in it. Newest first.
 
 **Version names:** `2.10.38` is a stable release. `2.10.38-beta.1`, `2.10.38-alpha.1` and `2.10.38-experiment.1` are early builds. They are published on GitHub as pre-releases and the app only offers them if you pick that channel in Settings > App info > Updates.
 
+## 2.25.27 (app)
+- Tasks page: section titles (Running, Paused...) no longer sit in a box; long titles wrap to two lines; info text is no longer cut off; with three buttons they move to their own row under the card; queued tasks show "in line" with no empty bar; page is centred in landscape.
+
+## 2.25.26 (app)
+- Fullscreen: leaving fullscreen now returns the screen to portrait (it no longer stays stuck in landscape).
+- Fullscreen: Chapters button in the top row (with chapter marks on the seek bar and the chapter name above it), and a Skip Opening / Next chapter button in the bottom right. The old web buttons are hidden there.
+- Fullscreen: top buttons shrink to icons only when the screen is too narrow, so nothing collides. Previous / next episode sit beside play in the bottom row.
+- UI size (Settings > Player) now also resizes the fullscreen bar.
+- Pause info (series, title, watched / video info) is plain text at the bottom left, only while paused with the controls hidden.
+- Settings home: one blended glass list instead of loose rows. Smaller floating resume button.
+
 ## 2.25.25 (app)
 - Fixed the build error in 2.25.24 (layout listener signature in the fullscreen bar). Same changes as 2.25.24.
 
