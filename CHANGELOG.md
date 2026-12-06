@@ -4,6 +4,12 @@ Every version and what is new in it. Newest first.
 
 **Version names:** `2.10.38` is a stable release. `2.10.38-beta.1`, `2.10.38-alpha.1` and `2.10.38-experiment.1` are early builds. They are published on GitHub as pre-releases and the app only offers them if you pick that channel in Settings > App info > Updates.
 
+## 2.25.24 (app)
+- Files: folders open at once from the last saved list ("Updated 3 min ago"), then the phone looks for new files in the background and redraws only if something changed. First visit shows a loading spinner. Tap the "Updated" chip to refresh.
+- App info page reworked: logo header with version and build, details list, update box, a "Live performance" dropdown (the live graph now runs only while it is open and on screen, saving battery), licences and support.
+- Fullscreen bar: the title no longer runs under the Video / Audio buttons, the quality text is short, the top title is hidden while paused (the pause info at the bottom-left shows series, title and video info), bottom icons are a little larger.
+- Previous / Next episode buttons are back in the portrait player too.
+
 ## 2.25.23 (app)
 - Fixed the black video: the page background had become solid (2.25.19) and covered the native picture. In the app the page is transparent again.
 - Fixed the fullscreen bug where a small player showed inside a landscape page: the app no longer falls back to CSS rotation while the screen turns.

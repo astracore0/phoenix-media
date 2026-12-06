@@ -252,7 +252,7 @@ async function pulseHardwareGraph(force = false) {
   }
 }
 
-setInterval(() => pulseHardwareGraph(false), 1500);
+setInterval(() => { if (document.hidden || !ramGraphCanvas || ramGraphCanvas.offsetParent === null) return; pulseHardwareGraph(false); }, 1500);   // only while the graph is on screen
 // Trigger immediately when navigating to Settings
 document.querySelectorAll('[data-hash="settings"]').forEach((btn) => {
   btn.addEventListener('click', () => setTimeout(() => pulseHardwareGraph(true), 60));

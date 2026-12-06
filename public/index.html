@@ -581,6 +581,7 @@
       <button class="pill-btn highlight host-only" id="btnSetAsMediaRoot" data-tip="Use this folder as the library folder (where your anime is scanned)" data-tip-pos="b"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Set Default Root</span></button>
     </div>
     <div class="fm-crumb" id="fmCrumb"></div>
+    <button type="button" class="fm-stamp" id="fmStamp" hidden></button>
     <div class="explorer-content" id="explorerContent"></div>
   </section>
 
@@ -729,9 +730,20 @@
       <div class="st-top" id="stTop"></div>
     </div>
     <div class="settings-card sub-card cl-card" data-sec="changelog" id="changelogCard"><p class="cl-sub">Release notes by version</p><div id="clList"><div class="about-row"><span>Loading...</span></div></div></div>
-    <div class="settings-card sub-card" data-sec="about" id="aboutCard">
-      <div class="about-hero"><b id="aboutName">Phoenix Media</b><span id="aboutVer"></span></div>
+    <div class="settings-card sub-card ab-card" data-sec="about" id="aboutCard">
+      <div class="ab-hero"><span class="ab-logo" id="abLogo"></span><b id="aboutName">Phoenix Media</b><span class="ab-ver" id="aboutVer"></span></div>
       <div class="about-list" id="aboutList"><div class="about-row"><span>Loading...</span></div></div>
+    </div>
+    <div class="settings-card sub-card" data-sec="about">
+      <h4 class="sub-h">Updates</h4>
+      <p class="sub-info">Looks for a newer version on GitHub. Pick a channel: Stable is the safest; Beta, Alpha and Experimental get new things earlier but may have bugs.</p>
+      <div class="sub-row"><select class="pref-select" id="updChannel" aria-label="Update channel">
+        <option value="stable">Channel: Stable</option><option value="beta">Channel: Beta</option><option value="alpha">Channel: Alpha</option><option value="experiment">Channel: Experimental</option></select></div>
+      <div id="updBox"></div>
+    </div>
+    <div class="settings-card sub-card ab-drop" data-sec="about" id="perfCard">
+      <div class="cl-item" id="perfDrop"><button type="button" class="cl-head"><span>Live performance</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <div class="cl-body ab-perf">
       <div class="setting-item">
         <div>
           <h5>Hardware Telemetry</h5>
@@ -749,13 +761,8 @@
         <canvas id="ramGraphCanvas" width="640" height="190" style="width:100%; border-radius:10px; background:#070a12; border:1px solid rgba(70,95,140,0.3);"></canvas>
       </div>
 
-    </div>
-    <div class="settings-card sub-card" data-sec="about">
-      <h4 class="sub-h">Updates</h4>
-      <p class="sub-info">Looks for a newer version on GitHub. Pick a channel: Stable is the safest; Beta, Alpha and Experimental get new things earlier but may have bugs.</p>
-      <div class="sub-row"><select class="pref-select" id="updChannel" aria-label="Update channel">
-        <option value="stable">Channel: Stable</option><option value="beta">Channel: Beta</option><option value="alpha">Channel: Alpha</option><option value="experiment">Channel: Experimental</option></select></div>
-      <div id="updBox"></div>
+    
+      </div></div>
     </div>
     <div class="settings-card sub-card" data-sec="about">
       <h4 class="sub-h">Open source licenses</h4>

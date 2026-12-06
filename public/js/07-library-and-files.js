@@ -380,21 +380,61 @@ function fmRunSearch() {
     } catch (e) {}
   }, 350);
 }
+/* Shadow copy of folder listings: a folder opens at once from the last saved listing (with its "updated" time),
+   then the phone looks again in the background and only redraws when something changed. */
+const FM_CACHE_KEY = 'astra_fm_cache_v1', FM_CACHE_MAX = 40;
+function fmCacheAll() { try { return JSON.parse(localStorage.getItem(FM_CACHE_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function fmCacheGet(dir) { const e = fmCacheAll()[dir || '']; return e && e.data ? e : null; }
+function fmCachePut(dir, data) {
+  const all = fmCacheAll();
+  all[dir || ''] = { t: Date.now(), data };
+  const keys = Object.keys(all);
+  if (keys.length > FM_CACHE_MAX) keys.sort((x, y) => all[x].t - all[y].t).slice(0, keys.length - FM_CACHE_MAX).forEach((k) => { delete all[k]; });
+  for (let i = 0; i < 6; i++) {   // storage full: drop the oldest listing and retry
+    try { localStorage.setItem(FM_CACHE_KEY, JSON.stringify(all)); return; } catch (e) {
+      const k = Object.keys(all).sort((x, y) => all[x].t - all[y].t)[0]; if (!k) return; delete all[k];
+    }
+  }
+}
+function fmAgo(t) {
+  const m = Math.floor((Date.now() - t) / 60000);
+  if (m < 1) return 'just now'; if (m < 60) return m + ' min ago';
+  const h = Math.floor(m / 60); if (h < 24) return h + ' h ago';
+  return Math.floor(h / 24) + ' d ago';
+}
+let fmSeq = 0;
+function fmStamp(txt, busy) {
+  const el = $('fmStamp'); if (!el) return;
+  el.textContent = txt; el.classList.toggle('busy', !!busy); el.hidden = !txt;
+}
+function fmApply(data) {
+  currentBrowsingDir = data.current;
+  currentParentDir = data.parent || '';
+  if (storagePathInputField) storagePathInputField.value = data.current;
+  $('fmCrumb').textContent = data.current;
+  fmData = data;
+  renderExplorer();
+}
 async function exploreFolder(dirPath = '') {
   const container = $('explorerContent');
+  const targetDir = dirPath || currentBrowsingDir || '';
+  const seq = ++fmSeq;
+  const cached = fmCacheGet(targetDir);
+  if (cached) { fmApply(cached.data); fmStamp('Updated ' + fmAgo(cached.t) + ' \u00b7 checking for new files...', true); }
+  else { fmData = null; container.innerHTML = '<div class="fm-loading"><i></i><span>Loading files...</span></div>'; fmStamp('', false); }
   try {
-    const targetDir = dirPath || currentBrowsingDir || '';
     const res = await fetch(`/api/storage/explore?dir=${encodeURIComponent(targetDir)}`);
     const data = await res.json();
+    if (seq !== fmSeq) return;   // another folder was opened meanwhile
     if (!res.ok || !data.folders) throw new Error(data.error || 'Cannot read folder');
-    currentBrowsingDir = data.current;
-    currentParentDir = data.parent || '';
-    if (storagePathInputField) storagePathInputField.value = data.current;
-    $('fmCrumb').textContent = data.current;
-    fmData = data;
-    renderExplorer();
+    const same = cached && JSON.stringify(cached.data) === JSON.stringify(data);
+    fmCachePut(targetDir, data); if (data.current && data.current !== targetDir) fmCachePut(data.current, data);
+    if (!same) fmApply(data); else { currentBrowsingDir = data.current; currentParentDir = data.parent || ''; }
+    fmStamp('Updated just now', false);
   } catch (e) {
-    fmData = null;
+    if (seq !== fmSeq) return;
+    if (cached) { fmStamp('Showing saved list \u00b7 updated ' + fmAgo(cached.t) + ' (could not refresh)', false); return; }
+    fmData = null; fmStamp('', false);
     container.innerHTML = fmPermCard() + `<div class="empty-hint">${escapeHtml(e.message || 'Cannot read folder')}</div>`;
     fmBindPerm(container);
   }
@@ -481,3 +521,4 @@ $('btnPickFolderBrowse').onclick = () => {
 /* Hardware telemetry (1.5s pulse + Linear/Raycast style HUD graph)   */
 /* ------------------------------------------------------------------ */
 const ramDataPoints = new Array(32).fill(0);
+if ($('fmStamp')) $('fmStamp').onclick = () => exploreFolder(currentBrowsingDir || '');

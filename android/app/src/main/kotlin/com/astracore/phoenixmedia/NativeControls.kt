@@ -112,6 +112,12 @@ class NativeControls(
         tr.addView(textBtn(R.drawable.nc_cc, "Audio & Subtitles", null) { cb.panel("subs") })
         tr.addView(textBtn(R.drawable.nc_next, "Next Episode", null) { cb.next() })
         topBar.addView(tr, LayoutParams(-2, -2, Gravity.END or Gravity.TOP))
+        // the title never runs under the buttons: it gets exactly the room that is left
+        tr.addOnLayoutChangeListener { _, l, _, r, _, _, _, _ ->
+            if (width < dp(600)) return@addOnLayoutChangeListener
+            val lp = tl.layoutParams as LayoutParams; val m = (r - l) + dp(16)
+            if (lp.marginEnd != m) { lp.marginEnd = m; tl.layoutParams = lp }
+        }
         addView(topBar, LayoutParams(-1, -2, Gravity.TOP))
 
         // ---- middle: replay 10 / play / forward 10 ----
@@ -148,11 +154,11 @@ class NativeControls(
 
         // row: [play][volume] ...... [Episodes ^] ...... [lock][cast][exit]
         val left = LinearLayout(act); left.gravity = Gravity.CENTER_VERTICAL
-        playBtn = icon(R.drawable.nc_pause) { togglePlay() }
-        volBtn = icon(R.drawable.nc_vol) { cb.mute() }
+        playBtn = big(icon(R.drawable.nc_pause) { togglePlay() })
+        volBtn = big(icon(R.drawable.nc_vol) { cb.mute() })
         left.addView(playBtn, LinearLayout.LayoutParams(dp(46), dp(46)))
-        left.addView(icon(R.drawable.nc_prev) { cb.prev() }, LinearLayout.LayoutParams(dp(46), dp(46)))
-        left.addView(icon(R.drawable.nc_next) { cb.next() }, LinearLayout.LayoutParams(dp(46), dp(46)))
+        left.addView(big(icon(R.drawable.nc_prev) { cb.prev() }), LinearLayout.LayoutParams(dp(46), dp(46)))
+        left.addView(big(icon(R.drawable.nc_next) { cb.next() }), LinearLayout.LayoutParams(dp(46), dp(46)))
         left.addView(volBtn, LinearLayout.LayoutParams(dp(46), dp(46)))
         btnRow.addView(left, LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL))
         val ep = LinearLayout(act); ep.gravity = Gravity.CENTER
@@ -208,11 +214,12 @@ class NativeControls(
             for (t in labels) t.textSize = 14f
         }
         titleBox.layoutParams = tl; btnBox.layoutParams = tr
-        val ml = mid.layoutParams
         for (i in 0 until mid.childCount) { val c = mid.getChildAt(i); val lp = c.layoutParams as LinearLayout.LayoutParams
-            if (i == 1) { val m = if (portrait) dp(28) else dp(56); lp.setMargins(m, 0, m, 0); c.layoutParams = lp } }
+            if (i == 1) { val m = if (portrait) dp(22) else dp(44); lp.setMargins(m, 0, m, 0); c.layoutParams = lp } }
     }
 
+    /** Bottom-row buttons: a little larger glyph so play / previous / next / volume read at the same size. */
+    private fun big(b: ImageButton): ImageButton { b.scaleType = ImageView.ScaleType.FIT_CENTER; b.setPadding(dp(11), dp(11), dp(11), dp(11)); return b }
     private fun icon(res: Int, click: () -> Unit): ImageButton {
         val b = ImageButton(act)
         b.setImageResource(res)
@@ -233,7 +240,7 @@ class NativeControls(
         t.setPadding(dp(8), 0, 0, 0)
         l.addView(t)
         if (label != "Video") labels.add(t)
-        if (extra != null) { extra.setTextColor(0xAAFFFFFF.toInt()); extra.textSize = 12f; extra.setPadding(dp(8), 0, 0, 0); l.addView(extra) }
+        if (extra != null) { extra.setTextColor(0xAAFFFFFF.toInt()); extra.textSize = 12f; extra.setPadding(dp(8), 0, 0, 0); extra.maxLines = 1; extra.maxWidth = dp(120); extra.ellipsize = android.text.TextUtils.TruncateAt.END; l.addView(extra) }
         l.setOnClickListener { click(); poke() }
         return l
     }
@@ -277,7 +284,7 @@ class NativeControls(
     private fun loadInfo() {
         cb.info { t, s, q, muted ->
             act.runOnUiThread {
-                titleTv.text = t; subTv.text = s; qualTv.text = q
+                titleTv.text = t; subTv.text = s; qualTv.text = q.removePrefix("Quality").trim(' ', ':').substringBefore('\u00b7').trim()
                 volBtn.setImageResource(if (muted) R.drawable.nc_mute else R.drawable.nc_vol)
             }
         }
@@ -316,6 +323,7 @@ class NativeControls(
         cb.synced(!playing)
         val icon = if (playing) R.drawable.nc_pause else R.drawable.nc_play
         playBtn.setImageResource(icon); bigPlay.setImageResource(icon)
+        titleBox.visibility = if (playing) VISIBLE else INVISIBLE
     }
 
     private fun seekBy(ms: Long) {
@@ -338,6 +346,7 @@ class NativeControls(
         val p = player() ?: return
         val icon = if (p.playWhenReady && p.playbackState != Player.STATE_ENDED) R.drawable.nc_pause else R.drawable.nc_play
         playBtn.setImageResource(icon); bigPlay.setImageResource(icon)
+        titleBox.visibility = if (icon == R.drawable.nc_pause) VISIBLE else INVISIBLE
         if (scrubbing) return
         val d = if (p.duration == C.TIME_UNSET) 0L else p.duration
         bar.setDuration(d)

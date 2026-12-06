@@ -79,8 +79,10 @@ function loadAbout() {
   const rows = [['App', appName], ['Version', info.version && info.code ? info.version + ' (build ' + info.code + ')' : info.version], ['Last updated', info.updated], ['Developer', 'AstraCore'], ['Package', info.pkg], ['Android', info.android], ['Device', info.device], ['CPU', info.abi], ['Memory', info.ram], ['Last chapter scan', info.chap], ['Data folder', info.dataDir], ['First installed', info.installed], ['Note', info.note]];
   box.innerHTML = rows.filter((r) => r[1]).map((r) => `<div class="about-row"><span>${escapeHtml(r[0])}</span><b>${escapeHtml(String(r[1]))}</b></div>`).join('');
   $('aboutName').textContent = appName;
+  { const lg = $('abLogo'), src = document.querySelector('.logo-mark'); if (lg && src && !lg.firstChild) { lg.innerHTML = src.outerHTML; const sv = lg.firstChild; sv.setAttribute('width', '64'); sv.setAttribute('height', '64'); } }
+  { const pd = $('perfDrop'); if (pd && !pd.dataset.b) { pd.dataset.b = '1'; pd.querySelector('.cl-head').onclick = () => pd.classList.toggle('open'); } }
   const lic = $('licList'); if (lic && !lic.dataset.done) { lic.dataset.done = '1'; lic.innerHTML = [['Phoenix Media','MIT'],['AndroidX Media3 (ExoPlayer)','Apache-2.0'],['FFmpeg decoders via NextLib','LGPL-2.1+'],['Vosk speech recognition','Apache-2.0'],['JNA','Apache-2.0 / LGPL-2.1'],['whisper.cpp models','MIT']].map((r) => `<div class="about-row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join(''); }
-  $('aboutVer').textContent = info.version ? 'Version ' + info.version : '';
+  $('aboutVer').textContent = info.version ? 'Version ' + info.version + (info.code ? ' \u00b7 build ' + info.code : '') : '';
   let last = 0; try { last = Number(localStorage.getItem('astra_upd_checked')) || 0; } catch (e) {}
   if (!$('updBox').dataset.done || Date.now() - last > 6 * 3600e3) { $('updBox').dataset.done = '1'; checkUpdate(false); }
 }
