@@ -4,6 +4,11 @@ Every version and what is new in it. Newest first.
 
 **Version names:** `2.10.38` is a stable release. `2.10.38-beta.1`, `2.10.38-alpha.1` and `2.10.38-experiment.1` are early builds. They are published on GitHub as pre-releases and the app only offers them if you pick that channel in Settings > App info > Updates.
 
+## 2.25.36 (app)
+- Portrait: Settings, Episodes and Chapters menus open as a full-width bottom sheet instead of being squeezed inside the small player.
+- Portrait: the pause info no longer covers the play button, seek bar and chapter label. It stays in fullscreen only.
+- Fullscreen: page margins and padding can no longer push the player layer aside.
+
 ## 2.25.35 (app)
 - Fullscreen: the player is now pinned to the screen. The pause info, menus and skip buttons could sit shifted down and sideways.
 - Settings > Subtitles: long option rows wrap instead of being cut off; unavailable options are easier to read.
