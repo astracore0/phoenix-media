@@ -92,6 +92,24 @@ class NativeControls(
     private var chapStarts = LongArray(0)
     private var chapNames: List<String> = emptyList()
     private var skipLabel = ""
+    private lateinit var smartBtn: View
+    private var smartHidden = ""     // label the user hid with a long press; it comes back when the label changes
+    private fun smartTv() = (smartBtn as LinearLayout).getChildAt(1) as TextView
+    private fun nextChapterStart(): Long? { val p = player() ?: return null; val pos = p.currentPosition; return chapStarts.firstOrNull { it > pos + 800 } }
+    private fun smartClick() {
+        if (skipLabel.isNotEmpty()) { cb.skip(); return }
+        nextChapterStart()?.let { seekToMs(it) }
+    }
+    /** Decides what the top-right smart button says (or hides it). */
+    private fun updateSmart() {
+        val label = if (skipLabel.isNotEmpty()) skipLabel else if (nextChapterStart() != null) "Next chapter" else ""
+        val want = label.isNotEmpty() && label != smartHidden && !locked
+        if (label != smartHidden && smartHidden.isNotEmpty()) smartHidden = ""
+        val t = smartTv()
+        if (label.isNotEmpty() && t.text.toString() != label) { t.text = label; t.tag = label }
+        val vis = if (want) VISIBLE else GONE
+        if (smartBtn.visibility != vis) { smartBtn.visibility = vis; post { fitTop() } }
+    }
 
     private var shown = true
     private var locked = false
@@ -125,7 +143,11 @@ class NativeControls(
         chapBtn.visibility = GONE
         tr.addView(chapBtn)
         tr.addView(textBtn(R.drawable.nc_cc, "Audio & Subtitles", null) { cb.panel("subs") })
-        tr.addView(textBtn(R.drawable.nc_next, "Next Episode", null) { cb.next() })
+        // one smart button: "Skip Opening / Skip Ending / Next chapter" when there is one; hold it to hide it
+        smartBtn = textBtn(R.drawable.nc_next, "Next chapter", null) { smartClick() }
+        smartBtn.setOnLongClickListener { smartHidden = smartTv().text.toString(); smartBtn.visibility = GONE; fitTop(); true }
+        smartBtn.visibility = GONE
+        tr.addView(smartBtn)
         topBar.addView(tr, LayoutParams(-2, -2, Gravity.END or Gravity.TOP))
         // the title never runs under the buttons: it gets exactly the room that is left
         tr.addOnLayoutChangeListener { _, l, _, r, _, _, _, _, _ ->
@@ -324,8 +346,8 @@ class NativeControls(
                 val short = q.removePrefix("Quality").trim(' ', ':').substringBefore('\u00b7').trim()
                 if (titleTv.text.toString() != t || qualTv.text.toString() != short) { titleTv.text = t; subTv.text = s; qualTv.text = short; if (width > 0) post { fitTop() } }
                 volBtn.setImageResource(if (muted) R.drawable.nc_mute else R.drawable.nc_vol)
-                skipLabel = skip; skipPill.text = skip
-                skipPill.visibility = if (skip.isNotEmpty() && !locked) VISIBLE else GONE
+                skipLabel = skip
+                updateSmart()
             }
         }
     }
@@ -335,6 +357,7 @@ class NativeControls(
             act.runOnUiThread {
                 chapStarts = starts; chapNames = names
                 chapBtn.visibility = if (starts.isNotEmpty()) VISIBLE else GONE
+                updateSmart()
                 val n = starts.size
                 // markers on the seekbar (the first chapter starts at 0, no marker needed there)
                 val marks = starts.filter { it > 0 }.toLongArray()
@@ -373,6 +396,7 @@ class NativeControls(
         locked = l
         lockBtn.setImageResource(if (l) R.drawable.nc_lock else R.drawable.nc_unlock)
         lockBtn.setOnClickListener { setLocked(!locked) }
+        updateSmart()
         setShown(true)
     }
 

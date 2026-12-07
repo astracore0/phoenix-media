@@ -4,6 +4,15 @@ Every version and what is new in it. Newest first.
 
 **Version names:** `2.10.38` is a stable release. `2.10.38-beta.1`, `2.10.38-alpha.1` and `2.10.38-experiment.1` are early builds. They are published on GitHub as pre-releases and the app only offers them if you pick that channel in Settings > App info > Updates.
 
+## 2.25.35 (app)
+- Fullscreen: the player is now pinned to the screen. The pause info, menus and skip buttons could sit shifted down and sideways.
+- Settings > Subtitles: long option rows wrap instead of being cut off; unavailable options are easier to read.
+- Bigger tap targets for option pills and small buttons; theme colours on one row; the "next chapter / next episode" setting text is up to date.
+
+## 2.25.34 (app)
+- Fullscreen: the top-right button is now smart. It says "Skip Opening" / "Skip Ending" when there is one, otherwise "Next chapter" (jumps to the next chapter), and hides when neither applies. Hold it to hide it. The separate Skip pill at the bottom right is gone. Next episode stays in the bottom row.
+- Portrait player: strip under the picture is Cast, Speed, Chapters (only when the video has chapters) and Mute. Lock now exists only in fullscreen.
+
 ## 2.25.33 (app)
 - Portrait player: removed the Episodes button (the episode list is already right below). The strip under the picture now has Cast, Speed, PiP and Mute.
 

@@ -1048,7 +1048,7 @@ html.astra-nc .panel-scrim.open { background: rgba(0,0,0,.35) !important; }
 /* === portrait player: only the main buttons sit on the picture, the rest live in a strip under it === */
 .p-strip { display: none; }
 @media (orientation: portrait) {
-  #playerWrapper:not(.fake-fs) :is(#tvCastBtn, #speedBtn, #pipBtn, #rwBtn, #ffBtn, #volBtn, #floatingEpisodesBtn) { display: none !important; }
+  #playerWrapper:not(.fake-fs) :is(#tvCastBtn, #speedBtn, #pipBtn, #rwBtn, #ffBtn, #volBtn, #floatingEpisodesBtn, #lockBtn, #chaptersBtn) { display: none !important; }
   #playerWrapper:not(.fake-fs) #playBtn {
     position: absolute !important; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 12;
     width: 58px; height: 58px; border-radius: 50% !important; padding: 0 !important; display: flex; align-items: center; justify-content: center;
@@ -1075,3 +1075,20 @@ html.astra-nc .panel-scrim.open { background: rgba(0,0,0,.35) !important; }
   .p-strip button { padding: 0 11px; gap: 6px; }
 }
 @media (orientation: portrait) { #playerWrapper:not(.fake-fs) .controls-row { position: static !important; } }
+
+/* fullscreen wrapper (the app mirrors :fullscreen as .astra-fs): pin it to the screen. Without this it sat in the page flow, so the pause info, menus and skip buttons were shifted by the page padding / side rail. */
+html .player-wrapper.astra-fs, html.astra-fs-on .player-wrapper.astra-fs {
+  position: fixed !important; inset: 0 !important; left: 0 !important; top: 0 !important; margin: 0 !important;
+  max-width: none !important; z-index: 500 !important; transform: none !important;
+}
+
+/* ===== CSS bug sweep (2.25.35) ===== */
+/* settings: long option rows wrap instead of being cut off at the screen edge */
+#view-settings .pill-group.scroll { flex-wrap: wrap; overflow: visible; }
+#view-settings .pill-group.scroll .pill-opt { flex: 1 1 auto; white-space: normal; line-height: 1.25; }
+/* bigger tap targets */
+.pill-opt { min-height: 36px; }
+#btnOnlineSearch, #fmBin { min-height: 36px; }
+/* colour swatches: all seven on one row */
+.swatches, .theme-swatches, .accent-row { flex-wrap: nowrap; gap: 8px; justify-content: space-between; }
+#view-settings .pill-opt:disabled { opacity: .62; }

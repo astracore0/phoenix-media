@@ -624,9 +624,10 @@ loadSavedSettings();
 (function () {
   const wrap = document.getElementById('playerWrapper'); if (!wrap || document.getElementById('pStrip')) return;
   const strip = document.createElement('div'); strip.className = 'p-strip'; strip.id = 'pStrip';
-  const defs = [['tvCastBtn', 'Cast', ''], ['speedBtn', 'Speed', ''], ['pipBtn', 'PiP', ''], ['volBtn', 'Mute', '']];
+  const defs = [['tvCastBtn', 'Cast', ''], ['speedBtn', 'Speed', ''], ['chaptersBtn', 'Chapters', ''], ['volBtn', 'Mute', '']];
   const mirror = () => defs.forEach(([id], i) => {
     const src = document.getElementById(id), b = strip.children[i]; if (!src || !b) return;
+    b.style.display = (id === 'chaptersBtn' && (src.style.display === 'none' || !(typeof chapters !== 'undefined' && chapters.length))) ? 'none' : '';
     const ic = src.querySelector('svg'); const cur = b.querySelector('svg');
     if (ic && (!cur || cur.outerHTML !== ic.outerHTML)) { if (cur) cur.remove(); b.insertBefore(ic.cloneNode(true), b.firstChild); }
   });
