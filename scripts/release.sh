@@ -6,6 +6,8 @@ cd "$(dirname "$0")/.."
 V=$(grep -m1 versionName android/app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
 BR=$(git rev-parse --abbrev-ref HEAD)
 PREV=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName' 2>/dev/null || true)
+# keep the web package's version in step with the app (it was stuck at 2.10.23)
+for PJ in .web-host/package.json package.json; do [ -f "$PJ" ] && sed -i -E "0,/\"version\": *\"[^\"]*\"/s//\"version\": \"${V%%-*}\"/" "$PJ"; done
 echo "Version now : $V"; echo "Last release: ${PREV:-none}"
 if [ "v$V" = "$PREV" ]; then echo "v$V is already released. Bump the version first."; exit 1; fi
 

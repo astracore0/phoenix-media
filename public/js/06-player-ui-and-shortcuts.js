@@ -353,6 +353,7 @@ function getCardDescription(item) {
   return parts.length ? parts.join(" • ") : "Ready to play";
 }
 
+/* OLD video info popup (replaced by openVideoDetails, never called) - disabled
 function showVideoInfoPopupOld(item, folderHint) {
   const old = document.getElementById("astraVidInfoModal");
   if (old) old.remove();
@@ -401,6 +402,7 @@ function showVideoInfoPopupOld(item, folderHint) {
   attachThumb(scrim.querySelector(".vid-info-thumb"), rel, "video", name);
   requestAnimationFrame(() => scrim.classList.add("on"));
 }
+*/
 
 function bindHoldVideoInfo(el, item, folderHint) {
   let holdTimer = null, moved = false, held = false;

@@ -525,7 +525,7 @@ h3 { font-size: 1rem; font-weight: 700; }
 .astra-toast[data-kind="ok"] { --tc: #2ee6a6; }
 .astra-toast[data-kind="warn"] { --tc: #fbbf24; }
 .astra-toast[data-kind="err"] { --tc: #ff5d73; }
-@keyframes atBar { from { transform: scaleX(1); } to { transform: scaleX(0); } } to { transform: scaleX(0); } }
+@keyframes atBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
 /* -------------------------------------------------------------------------
    Rotated "landscape fullscreen" for phones held upright

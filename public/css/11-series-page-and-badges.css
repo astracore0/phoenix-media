@@ -1050,7 +1050,7 @@ html.astra-nc .panel-scrim.open { background: rgba(0,0,0,.35) !important; }
 @media (orientation: portrait) {
   #playerWrapper:not(.fake-fs) :is(#tvCastBtn, #speedBtn, #pipBtn, #rwBtn, #ffBtn, #volBtn, #floatingEpisodesBtn, #lockBtn, #chaptersBtn) { display: none !important; }
   #playerWrapper:not(.fake-fs) #playBtn {
-    position: absolute !important; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 12;
+    position: absolute !important; left: 50%; top: 50%; translate: -50% -50%; transform: none; z-index: 12;
     width: 58px; height: 58px; border-radius: 50% !important; padding: 0 !important; display: flex; align-items: center; justify-content: center;
     background: rgba(12,12,16,.5) !important; border: 1px solid rgba(255,255,255,.28) !important;
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
@@ -1117,3 +1117,51 @@ html.astra-fs-on .site-header { display: none !important; }
   }
   .panel-scrim.show { background: rgba(0,0,0,.55) !important; }
 }
+
+/* fullscreen: Settings and Chapters drop from the same spot, same width, and slide in the same way */
+html.astra-nc body .chapters-panel, html.astra-nc body .player-wrapper .chapters-panel {
+  position: fixed !important; top: 68px !important; right: calc(24px + var(--safe-r, 0px)) !important; bottom: auto !important; left: auto !important;
+  width: min(460px, 62vw) !important; height: auto !important; max-height: calc(100dvh - 92px) !important; border-radius: 14px !important;
+}
+html.astra-nc body .settings-modal:not(.open), html.astra-nc body .chapters-panel:not(.open) { transform: translateY(-10px) scale(.98) !important; }
+html.astra-nc body .settings-modal.open, html.astra-nc body .chapters-panel.open { transform: none !important; }
+/* portrait sheet: slides up from the bottom */
+@media (orientation: portrait) {
+  #playerWrapper:not(.astra-fs):not(.fake-fs) :is(.settings-modal, .player-episodes-drawer, .chapters-panel):not(.open) { transform: translateY(40px) !important; }
+  #playerWrapper:not(.astra-fs):not(.fake-fs) :is(.settings-modal, .player-episodes-drawer, .chapters-panel).open { transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { .settings-modal, .chapters-panel, .player-episodes-drawer, .panel-scrim { transition-duration: .01ms !important; } }
+
+/* leftover orange / blue tints from the old theme now follow the chosen accent colour */
+.seg .chip-preset.active { box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent); }
+.settings-modal .chip-preset.active { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.settings-modal .seg .chip-preset.active { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.settings-modal .opt-row.selected, .mode-card.active { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text, #fff); }
+.settings-modal .val { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.task-state.transcribing, .task-state.extracting, .task-state.running { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.q-card.playing { box-shadow: 0 0 0 1px var(--accent) inset, 0 6px 22px color-mix(in srgb, var(--accent) 22%, transparent); }
+.nav-btn.next { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 8%, transparent)); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.astra-toast[data-kind="info"] { --tc: var(--accent); --tbg: color-mix(in srgb, var(--accent) 16%, transparent); }
+.knob .k-disc { fill: var(--surface-2, #1b1b1f); stroke: color-mix(in srgb, var(--accent) 35%, transparent); }
+.paused-series-badge { background: color-mix(in srgb, var(--accent) 20%, transparent) !important; }
+.undo-seek-btn { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.chapter-label.chapter-pill-trigger.snapped { background: color-mix(in srgb, var(--accent) 30%, transparent) !important; box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent) !important; }
+.drawer-ep-row.drawer-ep-card.active { background: color-mix(in srgb, var(--accent) 16%, rgba(255,255,255,.04)) !important; }
+.c1-badge-continue { background: color-mix(in srgb, var(--accent) 20%, transparent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.c1-btn-resume { box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+.c1-pill-blue { background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.eq-bands { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.opt-row.selected .qsub { color: var(--accent-text, #fff); }
+
+/* play / pause pop: always exactly in the middle of the picture (it drifted to the lower right of the play button) */
+#touchZonesContainer { left: 0 !important; top: 0 !important; right: 0 !important; bottom: 0 !important; width: 100% !important; height: 100% !important; }
+#touchCenter { position: static !important; }
+#rippleCenter.dt-fx { position: absolute !important; inset: auto !important; left: 50% !important; top: 50% !important; width: 76px !important; height: 76px !important; margin: -38px 0 0 -38px !important; overflow: visible !important; display: flex; align-items: center; justify-content: center; }
+#rippleCenter .dt-icon { width: 76px; height: 76px; margin: 0; flex: none; transform-origin: 50% 50%; }
+@media (orientation: portrait) { #rippleCenter.dt-fx, #rippleCenter .dt-icon { width: 64px !important; height: 64px !important; } #rippleCenter.dt-fx { margin: -32px 0 0 -32px !important; } }
+
+/* colour swatches shrink to fit the card instead of running past its edge */
+.swatches, .theme-swatches, .accent-row { gap: 4px; }
+.swatches .swatch, .theme-swatches .swatch, .accent-row .swatch { flex: 1 1 0; min-width: 0; }
+.swatch i { width: min(40px, 100%); height: auto; aspect-ratio: 1; }
+#openClearHistoryModalBtn { min-height: 36px; padding-inline: 14px; }

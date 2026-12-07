@@ -29,7 +29,7 @@
     <div class="header-right-tools">
       <span class="source-mode-pill" id="sourceModePill">Native Stream</span>
       <span class="badge-tag live" id="streamProfileBadge">Pro Engine</span>
-      <button class="icon-btn" id="headerSettingsBtn" data-hash="settings" data-tip="Settings &amp; Metrics" data-tip-pos="b">
+      <button class="icon-btn" id="headerSettingsBtn" aria-label="Settings" data-hash="settings" data-tip="Settings &amp; Metrics" data-tip-pos="b">
         <span class="hs-gear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="hs-close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
       </button>
     </div>
@@ -179,7 +179,7 @@
       </div>
 
       <div class="manual-center-play" id="manualCenterPlay">
-        <button class="big-play-btn" id="bigPlayBtn">
+        <button class="big-play-btn" id="bigPlayBtn" aria-label="Play">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
         </button>
       </div>
@@ -249,7 +249,7 @@
 
         <div class="controls-row">
           <div class="btn-group">
-            <button class="icon-btn" id="playBtn" data-tip="Play / Pause">
+            <button class="icon-btn" id="playBtn" aria-label="Play or pause" data-tip="Play / Pause">
               <svg id="playIconSvg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><g class="ic-play"><polygon points="6 4 20 12 6 20 6 4"/></g><g class="ic-pause"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></g></svg>
             </button>
             <button class="icon-btn" id="rwBtn" data-tip="Previous episode" aria-label="Previous episode">
@@ -258,7 +258,7 @@
             <button class="icon-btn" id="ffBtn" data-tip="Next episode" aria-label="Next episode">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
             </button>
-            <button class="icon-btn" id="volBtn" data-tip="Volume">
+            <button class="icon-btn" id="volBtn" aria-label="Mute or unmute" data-tip="Volume">
               <svg id="volIconSvg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon class="vs" points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><g class="vw"><path class="w1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path class="w2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/></g><g class="vx"><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></g></svg>
             </button>
           </div>
@@ -268,10 +268,10 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="11" rx="2"/><polygon points="8.5 7.5 12.5 9.5 8.5 11.5 8.5 7.5" fill="currentColor" stroke="none"/><path d="M7 19h12a2 2 0 0 0 2-2V8"/></svg>
               <span>Episodes</span>
             </button>
-            <button class="icon-btn" id="settingsBtn" data-tip="Settings">
+            <button class="icon-btn" id="settingsBtn" aria-label="Player settings" data-tip="Settings">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83-2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
-            <button class="icon-btn" id="fsBtn" data-tip="Fullscreen" data-tip-pos="r">
+            <button class="icon-btn" id="fsBtn" aria-label="Fullscreen" data-tip="Fullscreen" data-tip-pos="r">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
             </button>
           </div>
@@ -532,7 +532,7 @@
         <div class="episodes-drawer-head">
           <h4 id="epDrawerFolderName">Episode List</h4>
           <label class="switch-row ep-auto"><input type="checkbox" data-pref="autoNext"><i class="tgl"></i><span>Auto next</span></label>
-          <button class="icon-btn" id="closeEpisodesDrawerBtn">
+          <button class="icon-btn" id="closeEpisodesDrawerBtn" aria-label="Close">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
@@ -822,7 +822,7 @@
     <div class="modal-dialog-card" style="max-height:80vh; display:flex; flex-direction:column;">
       <div class="modal-header">
         <h4>Choose Subtitle File</h4>
-        <button class="icon-btn mini" id="closeSubPickerModalBtn">
+        <button class="icon-btn mini" id="closeSubPickerModalBtn" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -899,8 +899,8 @@
   </div>
 
 
-  <!-- Playlist Detail / Overview View -->
-  <div id="playlist-view" class="view-container" style="display: none; padding: 20px;">
+  <!-- legacy hidden playlist view: never used, kept out of the page -->
+  <div id="playlist-view" class="view-container" hidden style="display: none; padding: 20px;">
     <button id="back-to-home" class="back-btn" style="margin-bottom: 15px; background: #1f2937; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">← Back</button>
     <div class="playlist-header" style="display: flex; gap: 20px; align-items: center; margin-bottom: 20px; flex-wrap: wrap;">
       <img id="pl-thumbnail" src="" alt="Thumbnail" style="width: 140px; height: 200px; object-fit: cover; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">

@@ -4,6 +4,27 @@ Every version and what is new in it. Newest first.
 
 **Version names:** `2.10.38` is a stable release. `2.10.38-beta.1`, `2.10.38-alpha.1` and `2.10.38-experiment.1` are early builds. They are published on GitHub as pre-releases and the app only offers them if you pick that channel in Settings > App info > Updates.
 
+## 2.25.40 (app)
+- Settings > Storage: the storage locations card no longer breaks when the app answers with incomplete data.
+- The web package version now follows the app version (it was stuck at 2.10.23); the release script keeps them in step.
+- New: `docs/NATIVE-SHIM.md` explains how the web player talks to the native player, and `tests/shim.test.js` checks it with a fake native bridge.
+
+## 2.25.39 (app)
+- Play / pause pop animation now appears exactly in the middle of the picture, on the play button (it was drifting to the lower right).
+- Leftover orange and blue tints from the old theme (settings chips, selected rows, badges, toasts, knobs, episode highlight) now follow the chosen accent colour.
+- Portrait: the Chapters button under the player had nothing behind it (it never opened). It now opens the chapters panel, and hides when the video has no chapters.
+- Removed two dead pieces of old code (old video info popup, old playlist view stubs).
+
+## 2.25.38 (app)
+- Fixed a broken animation rule in the base CSS (the auto-close bar on toasts) that could swallow the rule after it.
+- Theme colour swatches fit inside the card (the last one ran off the edge).
+- Clear history button is easier to tap; player icon buttons now have names for screen readers.
+
+## 2.25.37 (app)
+- Fullscreen: Chapters now opens in the same spot and size as Settings, and both slide in the same way.
+- Portrait: menus slide up from the bottom like a sheet; the dim behind them is darker.
+- Menus respect "reduce motion". Checked every player button: all respond.
+
 ## 2.25.36 (app)
 - Portrait: Settings, Episodes and Chapters menus open as a full-width bottom sheet instead of being squeezed inside the small player.
 - Portrait: the pause info no longer covers the play button, seek bar and chapter label. It stays in fullscreen only.

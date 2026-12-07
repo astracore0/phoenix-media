@@ -1,3 +1,4 @@
+/* LEGACY STUBS (never called, referenced a removed hidden view) - disabled
 // Save last played video state on play / timeupdate
 function saveLastPlayedState(file, time, title) {
   try {
@@ -139,6 +140,7 @@ function openPlaylistOverview(folderName, episodes) {
     };
   }
 }
+*/
 /* ===== Quality tab (only while a 10-bit / HEVC video is being converted live) + one-line reverb dropdown ===== */
 (function () {
   try {
@@ -302,8 +304,8 @@ function openPlaylistOverview(folderName, episodes) {
   async function renderLoc() {
     if (!window.AstraNative) { $('locCard').style.display = 'none'; return; }
     let d; try { d = await (await fetch('/api/storage/locations')).json(); } catch (e) { return; }
-    const row = (t, o, clear) => `<div class="setting-item loc-row"><div><h5>${t}</h5><p class="loc-path">${escapeHtml(o.path)}</p></div><span class="loc-size">${mb(o.bytes || 0)}</span>${clear ? `<button class="pill-btn danger" data-clear="${clear}">Clear</button>` : ''}</div>`;
-    loc.innerHTML = row('History, profile, settings', d.data) + row('AI subtitles', d.subtitles, 'subs') + row('Speech models (delete in AI subtitles)', d.models) + row('Thumbnail cache', d.cache, 'cache');
+    const row = (t, o, clear) => { o = o || {}; return `<div class="setting-item loc-row"><div><h5>${t}</h5><p class="loc-path">${escapeHtml(o.path)}</p></div><span class="loc-size">${mb(o.bytes || 0)}</span>${clear ? `<button class="pill-btn danger" data-clear="${clear}">Clear</button>` : ''}</div>`};
+    loc.innerHTML = row('History, profile, settings', (d || {}).data) + row('AI subtitles', (d || {}).subtitles, 'subs') + row('Speech models (delete in AI subtitles)', (d || {}).models) + row('Thumbnail cache', (d || {}).cache, 'cache');
   }
   const dl = $('dlList');
   async function renderDownloads() {

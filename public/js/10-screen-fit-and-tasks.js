@@ -626,14 +626,15 @@ loadSavedSettings();
   const strip = document.createElement('div'); strip.className = 'p-strip'; strip.id = 'pStrip';
   const defs = [['tvCastBtn', 'Cast', ''], ['speedBtn', 'Speed', ''], ['chaptersBtn', 'Chapters', ''], ['volBtn', 'Mute', '']];
   const mirror = () => defs.forEach(([id], i) => {
-    const src = document.getElementById(id), b = strip.children[i]; if (!src || !b) return;
-    b.style.display = (id === 'chaptersBtn' && (src.style.display === 'none' || !(typeof chapters !== 'undefined' && chapters.length))) ? 'none' : '';
+    const b = strip.children[i]; if (!b) return;
+    if (id === 'chaptersBtn') { b.style.display = (typeof chapters !== 'undefined' && chapters.length) ? '' : 'none'; return; }   // there is no real Chapters button on the page, the strip opens the panel itself
+    const src = document.getElementById(id); if (!src) { b.style.display = 'none'; return; }
     const ic = src.querySelector('svg'); const cur = b.querySelector('svg');
     if (ic && (!cur || cur.outerHTML !== ic.outerHTML)) { if (cur) cur.remove(); b.insertBefore(ic.cloneNode(true), b.firstChild); }
   });
   defs.forEach(([id, label, cls]) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = '<span>' + label + '</span>';
-    b.onclick = () => { const s = document.getElementById(id); if (s) s.click(); setTimeout(mirror, 120); };
+    b.onclick = () => { if (id === 'chaptersBtn') { if (typeof toggleChaptersPanel === 'function') toggleChaptersPanel(); return; } const s = document.getElementById(id); if (s) s.click(); setTimeout(mirror, 120); };
     strip.appendChild(b);
   });
   wrap.insertAdjacentElement('afterend', strip); mirror(); setInterval(mirror, 600);
