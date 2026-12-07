@@ -1048,15 +1048,12 @@ html.astra-nc .panel-scrim.open { background: rgba(0,0,0,.35) !important; }
 /* === portrait player: only the main buttons sit on the picture, the rest live in a strip under it === */
 .p-strip { display: none; }
 @media (orientation: portrait) {
-  #playerWrapper:not(.fake-fs) :is(#tvCastBtn, #speedBtn, #pipBtn, #rwBtn, #ffBtn, #volBtn, #floatingEpisodesBtn, #lockBtn, #chaptersBtn) { display: none !important; }
-  #playerWrapper:not(.fake-fs) #playBtn {
-    position: absolute !important; left: 50%; top: 50%; translate: -50% -50%; transform: none; z-index: 12;
-    width: 58px; height: 58px; border-radius: 50% !important; padding: 0 !important; display: flex; align-items: center; justify-content: center;
-    background: rgba(12,12,16,.5) !important; border: 1px solid rgba(255,255,255,.28) !important;
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  }
-  #playerWrapper:not(.fake-fs) #playBtn svg { width: 26px; height: 26px; }
-  #playerWrapper:not(.fake-fs) .bottom-overlay .controls-row, #playerWrapper:not(.fake-fs) .bottom-overlay .ctrl-row { justify-content: flex-end; }
+  #playerWrapper:not(.fake-fs) :is(#tvCastBtn, #speedBtn, #pipBtn, #volBtn, #floatingEpisodesBtn, #lockBtn, #chaptersBtn) { display: none !important; }
+  /* classic row under the seek bar: play / previous / next on the left, settings / fullscreen on the right */
+  #playerWrapper:not(.fake-fs) .bottom-overlay .controls-row { justify-content: space-between !important; flex-wrap: nowrap; }
+  #playerWrapper:not(.fake-fs) .controls-row .btn-group { gap: 4px; align-items: center; }
+  #playerWrapper:not(.fake-fs) .controls-row .icon-btn { width: 40px; height: 40px; min-width: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  #playerWrapper:not(.fake-fs) .controls-row #playBtn svg { width: 22px; height: 22px; }
   .p-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
   .p-strip::-webkit-scrollbar { display: none; }
   .p-strip button {
@@ -1069,12 +1066,11 @@ html.astra-nc .panel-scrim.open { background: rgba(0,0,0,.35) !important; }
   .p-strip button.hl { background: var(--accent, #e5383b); border-color: transparent; }
 }
 @media (orientation: portrait) {
-  #playerWrapper:not(.fake-fs) .bottom-overlay { top: 0 !important; display: flex !important; flex-direction: column; justify-content: flex-end; pointer-events: none; background: linear-gradient(transparent 50%, rgba(0,0,0,.72)) !important; }
-  #playerWrapper:not(.fake-fs) .bottom-overlay > *, #playerWrapper:not(.fake-fs) .bottom-overlay button { pointer-events: auto; }
+  #playerWrapper:not(.fake-fs) .bottom-overlay { top: auto !important; bottom: 0 !important; display: block !important; padding: 18px 10px 6px !important; background: linear-gradient(transparent, rgba(0,0,0,.78)) !important; }
   .p-strip { gap: 6px; }
   .p-strip button { padding: 0 11px; gap: 6px; }
 }
-@media (orientation: portrait) { #playerWrapper:not(.fake-fs) .controls-row { position: static !important; } }
+@media (orientation: portrait) { #playerWrapper:not(.fake-fs) .controls-row { position: relative !important; top: 0 !important; margin-top: 2px; } }
 
 /* fullscreen wrapper (the app mirrors :fullscreen as .astra-fs): pin it to the screen. Without this it sat in the page flow, so the pause info, menus and skip buttons were shifted by the page padding / side rail. */
 html .player-wrapper.astra-fs, html.astra-fs-on .player-wrapper.astra-fs {
@@ -1165,3 +1161,35 @@ html.astra-nc body .settings-modal.open, html.astra-nc body .chapters-panel.open
 .swatches .swatch, .theme-swatches .swatch, .accent-row .swatch { flex: 1 1 0; min-width: 0; }
 .swatch i { width: min(40px, 100%); height: auto; aspect-ratio: 1; }
 #openClearHistoryModalBtn { min-height: 36px; padding-inline: 14px; }
+
+/* Convert box (video sheet + Settings > Player) */
+.cv-box { padding: 4px 0 6px; }
+.cv-t { margin: 10px 0 6px; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text, #ff8f91); }
+.cv-info { font-size: .82rem; line-height: 1.45; color: #aeb6c9; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); margin-bottom: 8px; }
+.cv-info b { color: #fff; }
+.cv-box.cv-warn .cv-info { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.cv-g { margin: 10px 0; display: flex; flex-direction: column; gap: 5px; }
+.cv-g > span { font-size: .8rem; font-weight: 700; color: #e6e8ee; }
+.cv-g small { font-size: .7rem; color: #8b97b3; line-height: 1.35; }
+.cv-seg { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: rgba(255,255,255,.06); }
+.cv-seg button { flex: 1; min-height: 36px; padding: 0 6px; border: 0; border-radius: 9px; background: transparent; color: #cfd5e2; font: 700 .78rem inherit; font-family: inherit; }
+.cv-seg button.on { background: var(--accent); color: #fff; }
+.cv-go { width: 100%; min-height: 44px; margin-top: 6px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: 800 .9rem inherit; font-family: inherit; }
+.cv-go:disabled { opacity: .55; }
+.vd-sec { color: var(--accent-text, #ff8f91) !important; }
+
+/* glass look for the portrait controls and the Convert box (light blur, soft light edge) */
+@media (orientation: portrait) {
+  #playerWrapper:not(.fake-fs) .controls-row .icon-btn {
+    background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.03) 62%), rgba(16,16,22,.38) !important;
+    border: 1px solid rgba(255,255,255,.18) !important; border-radius: 12px !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 4px 14px rgba(0,0,0,.28);
+    -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2);
+  }
+  #playerWrapper:not(.fake-fs) .controls-row .icon-btn:active { transform: scale(.94); background-color: rgba(255,255,255,.12) !important; }
+  #playerWrapper:not(.fake-fs) .controls-row #playBtn { border-color: color-mix(in srgb, var(--accent) 55%, rgba(255,255,255,.2)) !important; }
+}
+.cv-info { background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.02) 65%), rgba(18,18,24,.5); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.cv-seg { background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.015) 65%), rgba(18,18,24,.5); border: 1px solid rgba(255,255,255,.12); }
+.cv-seg button.on { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 92%, #fff), var(--accent)); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent); }
+.cv-go { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 92%, #fff), var(--accent)); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); }

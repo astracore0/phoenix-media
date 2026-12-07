@@ -13,8 +13,8 @@ android {
         applicationId = "com.astracore.phoenixmedia"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2285
-        versionName = "2.25.40"
+        versionCode = 2287
+        versionName = "2.25.42"
         ndk { val only = (project.findProperty("onlyAbi") as String?)?.takeIf { it.isNotBlank() }; if (only != null) abiFilters += listOf(only) else abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
@@ -66,6 +66,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-ui:$media3")
     implementation("androidx.media3:media3-inspector:$media3")
+    implementation("androidx.media3:media3-transformer:$media3") // makes a phone-friendly copy of a video (Converter.kt)
+    implementation("androidx.media3:media3-effect:$media3")
     implementation("io.github.anilbeesetti:nextlib-media3ext:1.11.1-0.19.0") // FFmpeg software decoders for Media3
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.core:core-ktx:1.13.1")

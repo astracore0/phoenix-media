@@ -1,6 +1,6 @@
 {
   "name": "phoenix-media",
-  "version": "2.25.40",
+  "version": "2.25.42",
   "description": "Self-hosted anime/video player for your own files: Node + ffmpeg server, phone-friendly web UI, live 10-bit/HEVC conversion with a disk cache",
   "main": "server.js",
   "scripts": {

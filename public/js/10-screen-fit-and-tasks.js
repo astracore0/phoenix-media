@@ -539,6 +539,7 @@ function taskCard(t) {
     });
     mk(TM_IC.open, 'Open video', '', () => openByPath(t.file));
   }
+  if (t.type === 'transcode' && t.out && grp === 'completed') mk(TM_IC.open, 'Play converted copy', 'hl', () => openByPath(t.out));
   if (btns.children.length > 2) card.classList.add('many');
   return card;
 }

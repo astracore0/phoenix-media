@@ -4,6 +4,16 @@ Every version and what is new in it. Newest first.
 
 **Version names:** `2.10.38` is a stable release. `2.10.38-beta.1`, `2.10.38-alpha.1` and `2.10.38-experiment.1` are early builds. They are published on GitHub as pre-releases and the app only offers them if you pick that channel in Settings > App info > Updates.
 
+## 2.25.42 (app)
+- Glass look for the portrait player buttons (play, previous, next, settings, fullscreen) and for the Convert options.
+
+## 2.25.41 (app)
+- New: convert a video into a copy this phone plays smoothly (H.264, 8-bit). Open a video's details sheet (hold a video) or Settings > Player: pick frame rate (keep / 30 / 24 fps, frames are dropped evenly), size (keep / 1080p / 720p / 480p), quality (small / balanced / best) and whether to bake in the current brightness, contrast and saturation.
+- The details sheet first checks this phone: codec, 10-bit, frame rate, and whether the phone decodes it in hardware.
+- Progress is in Tasks; the finished copy has a play button and is listed under Settings > Storage > Converted videos (Clear removes them). The original file is never changed.
+- Portrait player: back to the classic controls. The seek bar sits at the bottom of the picture, play / previous / next are right under it, settings and fullscreen on the right, all aligned.
+- Limits: uses the phone's hardware encoder, so a video the phone cannot decode at all cannot be converted either. Only the first audio track is kept and subtitles are not copied.
+
 ## 2.25.40 (app)
 - Settings > Storage: the storage locations card no longer breaks when the app answers with incomplete data.
 - The web package version now follows the app version (it was stuck at 2.10.23); the release script keeps them in step.

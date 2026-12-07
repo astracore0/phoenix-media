@@ -26,6 +26,7 @@ class Api(private val ctx: Context) {
     private var profile = loadJson("profile.json")
     private var config = loadJson("config.json")
     private val ai = AiSubs.shared(ctx) { f -> resolve(f) }
+    private val conv = Converter(ctx) { f -> resolve(f) }
     private var libCache: JSONObject? = null
     private var libAt = 0L
     init { Thread { try { Trash.purge(ctx) } catch (e: Exception) { } }.start() }
@@ -303,7 +304,7 @@ class Api(private val ctx: Context) {
                 val tr = Trash.list(ctx)
                 return ok(JSONObject().put("thumbs", JSONObject().put("bytes", t.first).put("files", t.second))
                     .put("online", JSONObject().put("bytes", on.first).put("files", on.second))
-                    .put("converted", JSONObject().put("bytes", 0).put("files", 0))
+                    .put("converted", JSONObject().put("bytes", conv.size()).put("files", conv.list().length()))
                     .put("trash", JSONObject().put("bytes", tr.optLong("bytes")).put("files", tr.optJSONArray("items")?.length() ?: 0))
                     .put("keep", JSONObject().put("data", Storage.size(Storage.data(ctx))).put("subs", Storage.size(Storage.subs(ctx))).put("models", Storage.size(Storage.models(ctx))))
                     .put("total", t.first + on.first))
@@ -312,6 +313,7 @@ class Api(private val ctx: Context) {
                 val what = b.optString("what", "all")
                 if (what == "thumbs" || what == "all" || what.isEmpty()) thumbDir.listFiles()?.forEach { f -> f.delete() }
                 if (what == "online" || what == "all" || what.isEmpty()) Artwork.cacheDir(ctx).listFiles()?.forEach { f -> f.delete() }
+                if (what == "converted") { conv.stop("all"); conv.delete("", true) }
                 return ok(JSONObject().put("status", "cleared"))
             }
             "/api/storage/locations" -> {
@@ -344,6 +346,19 @@ class Api(private val ctx: Context) {
                 return ok(JSONObject().put("deleted", cnt))
             }
             "/api/system/status" -> return ok(systemStatus())
+            "/api/convert/probe" -> return ok(conv.probe(uri.getQueryParameter("file") ?: ""))
+            "/api/convert/start" -> { val r = conv.start(b.optString("file"), b); return Pair(if (r.has("error")) 400 else 200, r.toString()) }
+            "/api/convert/list" -> return ok(JSONObject().put("files", conv.list()))
+            "/api/convert/delete" -> return ok(JSONObject().put("deleted", conv.delete(b.optString("name"), b.optBoolean("all", false))))
+            "/api/tasks" -> {
+                val base = ai.handle(method, path, { k -> uri.getQueryParameter(k) }, b)
+                val o = try { JSONObject(base?.second ?: "{}") } catch (e: Exception) { JSONObject() }
+                val arr = o.optJSONArray("tasks") ?: JSONArray()
+                val cv = conv.tasks(); for (i in 0 until cv.length()) arr.put(cv.get(i))
+                return ok(o.put("tasks", arr))
+            }
+            "/api/tasks/stop" -> { if (b.optString("id").startsWith("cv:") || b.optString("id") == "all") conv.stop(b.optString("id")) }
+            "/api/tasks/clear" -> conv.clear()
         }
         if (path.startsWith("/api/ai/") || path.startsWith("/api/tasks")) ai.handle(method, path, { k -> uri.getQueryParameter(k) }, b)?.let { return it }
         return Pair(404, JSONObject().put("error", "Not available in the app yet").toString())
