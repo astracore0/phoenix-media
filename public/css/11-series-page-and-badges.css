@@ -1193,3 +1193,43 @@ html.astra-nc body .settings-modal.open, html.astra-nc body .chapters-panel.open
 .cv-seg { background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.015) 65%), rgba(18,18,24,.5); border: 1px solid rgba(255,255,255,.12); }
 .cv-seg button.on { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 92%, #fff), var(--accent)); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent); }
 .cv-go { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 92%, #fff), var(--accent)); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* video sheet (with the Convert menu): same glass as the player menus */
+.vd-scrim.on { background: rgba(0,0,0,.45); }
+.vd-sheet {
+  background: radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 55%), linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 60%), rgba(12,12,16,.9) !important;
+  border: 1px solid rgba(255,255,255,.16) !important; border-bottom: 0 !important;
+  box-shadow: 0 -12px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+}
+.vd-act { background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.02) 62%), rgba(16,16,22,.4); border-color: rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+.vd-act.main { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 92%, #fff), var(--accent)); border-color: transparent; }
+.cv-box { margin: 6px 0 4px; padding: 6px 12px 12px; border-radius: 16px; background: linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.01) 65%), rgba(10,10,14,.35); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.cv-info { background: rgba(0,0,0,.28); }
+.cv-seg { background: rgba(0,0,0,.30); border: 1px solid rgba(255,255,255,.12); }
+
+/* glass: Pro Engine pill, drop-downs (custom + native selects), menus, round play buttons */
+.badge-tag.live, #streamProfileBadge, .source-mode-pill {
+  background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.02) 62%), color-mix(in srgb, var(--accent) 16%, rgba(14,14,18,.5)) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, rgba(255,255,255,.18)) !important; color: var(--accent-text, #ff9a9c) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 3px 12px rgba(0,0,0,.3);
+}
+.cs-btn, .pref-select, .sel-row select, .dd-btn {
+  background: linear-gradient(160deg, rgba(255,255,255,.11), rgba(255,255,255,.02) 62%), rgba(16,16,22,.45) !important;
+  border: 1px solid rgba(255,255,255,.16) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.1); color: #f2f2f5;
+}
+.cs-btn:hover, .cs-btn.open, .pref-select:focus { border-color: color-mix(in srgb, var(--accent) 65%, rgba(255,255,255,.2)) !important; }
+.cs-menu {
+  background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 60%), rgb(16,16,21) !important;
+  border: 1px solid rgba(255,255,255,.18) !important; box-shadow: 0 16px 40px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+}
+.cs-opt:hover, .cs-opt:focus-visible { background: rgba(255,255,255,.1); }
+.cs-opt.on { background: color-mix(in srgb, var(--accent) 22%, rgba(255,255,255,.04)); }
+.dd-list, .dd-menu { background: rgba(14,14,18,.9) !important; border: 1px solid rgba(255,255,255,.14) !important; }
+.big-play-btn, .dt-icon {
+  background: linear-gradient(160deg, rgba(255,255,255,.2), rgba(255,255,255,.04) 62%), rgba(16,16,22,.5) !important;
+  border: 1px solid rgba(255,255,255,.26) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 8px 26px rgba(0,0,0,.4);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2);
+}
+.big-play-btn svg { color: #fff; }

@@ -4,6 +4,12 @@ Every version and what is new in it. Newest first.
 
 **Version names:** `2.10.38` is a stable release. `2.10.38-beta.1`, `2.10.38-alpha.1` and `2.10.38-experiment.1` are early builds. They are published on GitHub as pre-releases and the app only offers them if you pick that channel in Settings > App info > Updates.
 
+## 2.25.44 (app)
+- Glass look for the Pro Engine pill, all drop-downs (the closed button and the open list, including native selects) and the big round play button and the play / pause pop.
+
+## 2.25.43 (app)
+- The video sheet (hold a video) with the Convert menu now has the same glass look as the player menus; its Play button follows the accent colour.
+
 ## 2.25.42 (app)
 - Glass look for the portrait player buttons (play, previous, next, settings, fullscreen) and for the Convert options.
 
